@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101513" />
   <title>签字之前 · 凡尔赛 1919</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="west-wing.css?v=2" />
+  <link rel="stylesheet" href="conference.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,6 +23,8 @@
 
       <div class="top-actions">
         <button class="icon-button" id="selfTestBtn" type="button">页面自检</button>
+        <button class="icon-button" id="musicBtn" type="button">配乐：开</button>
+        <button class="ghost-button" id="saveBtn" type="button" disabled>存档</button>
         <button class="icon-button" id="soundBtn" type="button" aria-label="切换音效">音效：开</button>
         <button class="ghost-button" id="restartBtn" type="button">重新开始</button>
       </div>
@@ -39,60 +43,55 @@
           </div>
         </div>
 
-        <div class="map-stage">
+        <div class="map-stage" id="mapViewport">
           <div class="map" id="map" aria-label="凡尔赛会议宫殿平面图">
-            <div class="map-watermark">PLAN DU PALAIS<br><span>WEST WING</span></div>
+            <div class="map-watermark">凡尔赛 · 西翼会场</div>
             <div class="compass" aria-hidden="true"><span>N</span><b></b></div>
 
-            <svg class="map-connectors" viewBox="0 0 1000 620" aria-hidden="true">
-              <path d="M 224 210 H 270 M 224 340 H 270 M 270 300 H 730 M 730 210 H 750 M 730 350 H 750 M 270 300 V 400 M 730 300 V 400 M 500 400 V 445" />
+            <svg class="map-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 12 22 H 24 V 55 H 74 V 22 H 86 M 12 54 H 24 M 74 52 H 86 M 49 29 V 64 H 24 V 78 M 49 64 H 72 V 78" />
+              <polyline id="walkRoute" points="" />
             </svg>
 
             <button class="room room-main" data-room="main" type="button" aria-label="前往主会场">
               <span class="room-label"><b>主会场</b><small>SALLE PLÉNIÈRE</small></span>
-              <span class="room-table"><i></i><i></i><i></i><i></i></span>
               <span class="room-people">公开记录 · 正式表决</span>
             </button>
 
             <button class="room room-france" data-room="france" type="button" aria-label="前往法国代表团办公室">
               <span class="room-label"><b>法国代表团</b><small>DÉLÉGATION FRANÇAISE</small></span>
-              <span class="desk"></span>
               <span class="room-people">你的本部 · 国内指令</span>
             </button>
 
             <button class="room room-britain" data-room="britain" type="button" aria-label="前往英国代表团">
               <span class="room-label"><b>英国代表团</b><small>DÉLÉGATION BRITANNIQUE</small></span>
-              <span class="sofa"></span>
               <span class="room-people">均势 · 帝国利益</span>
             </button>
 
             <button class="room room-america" data-room="america" type="button" aria-label="前往美国代表团">
               <span class="room-label"><b>美国代表团</b><small>DÉLÉGATION AMÉRICAINE</small></span>
-              <span class="desk"></span>
               <span class="room-people">国际联盟 · 自决原则</span>
             </button>
 
+            <button class="room room-china" data-room="china" type="button" aria-label="前往中国会场"><span class="room-label"><b>中国会场</b></span></button>
+            <button class="room room-italy" data-room="italy" type="button" aria-label="前往意大利会场"><span class="room-label"><b>意大利会场</b></span></button>
             <button class="room room-press" data-room="press" type="button" aria-label="前往新闻厅">
               <span class="room-label"><b>新闻厅</b><small>SALLE DE PRESSE</small></span>
-              <span class="camera"></span>
               <span class="room-people">叙事 · 舆论 · 泄密</span>
             </button>
 
             <button class="room room-corridor" data-room="corridor" type="button" aria-label="前往走廊">
               <span class="room-label"><b>走廊</b><small>LE COULOIR</small></span>
-              <span class="corridor-rug"></span>
               <span class="room-people">非正式接触 · 被看见的风险</span>
             </button>
 
             <button class="room room-dining" data-room="dining" type="button" aria-label="前往宴会厅">
               <span class="room-label"><b>宴会厅</b><small>SALLE À MANGER</small></span>
-              <span class="dining-table"></span>
               <span class="room-people">关系 · 交换 · 试探</span>
             </button>
 
             <button class="room room-garden" data-room="garden" type="button" aria-label="前往花园">
               <span class="room-label"><b>花园</b><small>LE JARDIN</small></span>
-              <span class="tree t1"></span><span class="tree t2"></span><span class="tree t3"></span>
               <span class="room-people">秘密会面 · 无人记录</span>
             </button>
 
@@ -131,12 +130,25 @@
               <span class="player-pin"></span>
               <span class="player-label">你 · 法国特使</span>
             </div>
+            <div class="floor-staff gallery-staff" aria-hidden="true"></div>
+            <div class="floor-staff garden-staff" aria-hidden="true"></div>
 
-            <div class="map-note" id="mapNote">点击人物，走近并开始磋商</div>
+            <div class="map-note" id="mapNote" role="status">点击房间移动，点击人物会谈</div>
           </div>
         </div>
 
         <div class="map-footer">
+          <div class="sandbox-tools" aria-label="会场工具">
+            <button class="ghost-button" id="archiveBtn" type="button" disabled>史料与任务</button>
+            <button class="ghost-button" id="stationBtn" type="button" disabled>检查当前位置</button>
+            <span id="roomStatus">主会场 · 方向键移动 · E 互动</span>
+            <div class="map-lens" role="group" aria-label="地图显示">
+              <button id="labelToggle" type="button" aria-pressed="true">人名</button>
+              <button id="zoomOut" type="button" aria-label="缩小地图">−</button>
+              <output id="zoomValue" aria-label="地图缩放">100%</output>
+              <button id="zoomIn" type="button" aria-label="放大地图">＋</button>
+            </div>
+          </div>
           <div class="legend">
             <span><i class="legend-dot public"></i>公开承诺</span>
             <span><i class="legend-dot private"></i>私下交易</span>
@@ -199,20 +211,23 @@
       <div class="start-ornament">VERSAILLES · 1919</div>
       <div class="start-grid">
         <div class="start-copy">
-          <div class="eyebrow">一款空间化外交叙事 Demo</div>
+          <div class="eyebrow">五日外交沙盒</div>
           <h1>签字之前</h1>
           <p class="start-lead">你是法国代表团的特别谈判员。五天之内，你要在会议桌、走廊、新闻厅和花园之间周旋，推动一份“能签下去”的条约。</p>
           <p class="start-quote">“条约可以签下，和平却未必留下。”</p>
-          <button class="primary-button" id="startBtn" type="button">进入西翼 <span>→</span></button>
+          <button class="primary-button" id="startBtn" type="button">开始新会期 <span>→</span></button>
+          <button class="secondary-button" id="resumeBtn" type="button" hidden>继续上次会期</button>
           <div class="start-note">历史改编 · 非历史定论 · 你的选择会改变结局</div>
           <button class="start-test-link" id="startSelfTestBtn" type="button">运行页面自检 →</button>
         </div>
         <div class="start-brief">
+          <figure class="cover-scene"><img class="start-art" src="assets/conference/signing.jpg" width="1672" height="941" alt="镜厅长桌旁，代表们等待签字的历史题材插画"><figcaption>凡尔赛 · 镜厅　｜　1919 年 6 月 28 日签署场景艺术想象</figcaption></figure>
           <div class="brief-label">你的任务</div>
           <ul>
             <li><b>每天 2 次会面。</b>你不可能同时出现在所有房间，也可以提前结束这一天。</li>
             <li><b>每个角色只能进行一次会谈。</b>一旦选择，承诺立即锁定。</li>
             <li><b>公开表态与私下交易并行。</b>两者不一致时，暴露会成为代价。</li>
+            <li><b>在会场寻找史料。</b>将证据带回主会场，全局最多递交两份备忘录。</li>
             <li><b>让四组关系保持可签。</b>安全、可签性、国内支持、盟国信任。</li>
           </ul>
           <div class="brief-divider"></div>
@@ -235,7 +250,9 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="game.js?v=7"></script>
+  <script src="sandbox-data.js?v=2"></script>
+  <script src="conference.js"></script>
+  <script src="game.js?v=11"></script>
 </body>
 </html>
 

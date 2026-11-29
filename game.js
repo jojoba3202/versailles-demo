@@ -32,12 +32,18 @@ const INITIAL_STATE = {
   },
   exposure: 10,
   promises: [],
+  evidence: [],
+  briefings: [],
   leakTriggered: false,
   currentNpc: null,
   currentRoom: 'main',
   player: { x: 47, y: 29 },
   soundOn: true,
   lastNews: null,
+  musicOn: true,
+  draftPosture: 'balanced',
+  resolutionText: null,
+  signatureDeltas: [],
   finalPosture: null
 };
 
@@ -86,16 +92,8 @@ const DAYS = [
   }
 ];
 
-const ROOM_POSITIONS = {
-  main: { x: 49, y: 29, label: '主会场' },
-  france: { x: 12, y: 22, label: '法国代表团' },
-  britain: { x: 12, y: 54, label: '英国代表团' },
-  america: { x: 86, y: 22, label: '美国代表团' },
-  press: { x: 86, y: 52, label: '新闻厅' },
-  corridor: { x: 49, y: 55, label: '走廊' },
-  dining: { x: 24, y: 78, label: '宴会厅' },
-  garden: { x: 72, y: 78, label: '花园' }
-};
+const ROOM_POSITIONS = Object.fromEntries(Object.entries(FLOOR_PLAN).map(([id, [x, y, w, h, label]]) =>
+  [id, { x: x + w / 2, y: y + h / 2, label }]));
 
 const NPCS = {};
 
@@ -172,7 +170,7 @@ Object.assign(NPCS, {
         tag: 'public',
         title: '公开承诺英国支持法国安全',
         sub: '把英国推到一个公开的位置上，让它很难在会后悄悄后退。',
-        quote: '“如果法国再次遭到入侵，英国不会袖手旁观。”',
+        quote: '“如果法国再次遭到入侵，我希望英国能作出公开保证。”',
         outcome: '劳合·乔治微笑着点头，但他的助手立刻提醒你：英国国会不喜欢无期限的承诺。',
         effects: { allies: 9, security: 4, acceptance: -3, domestic: 2, legitimacy: 2 },
         promise: { type: 'public', text: '支持英国提出的欧洲安全安排。' },
@@ -265,7 +263,7 @@ Object.assign(NPCS, {
     color: '#756340',
     x: 24,
     y: 78,
-    room: 'dining',
+    room: 'italy',
     unlockDay: 1,
     publicGoal: '兑现意大利对阜姆和达尔马提亚的领土要求。',
     hiddenGoal: '如果公开得不到，他愿意接受一笔足够体面的秘密交换。',
@@ -289,7 +287,7 @@ Object.assign(NPCS, {
         title: '私下暗示支持阜姆换取赔款配合',
         sub: '在宴会厅的桌边谈一笔不能被记录的交换。',
         quote: '“如果意大利在赔款问题上帮法国一把，阜姆也许可以有别的安排。”',
-        outcome: '奥兰多压低声音说：“只要不是公开的，一切都还可以谈。”你们都知道，宴会厅里没有真正的秘密。',
+        outcome: '奥兰多压低声音说：“只要不是公开的，一切都还可以谈。”门外传来皮鞋声。他等脚步走远才递出备忘录。',
         effects: { allies: 7, acceptance: 4, domestic: -3, legitimacy: -1, exposure: 11 },
         promise: { type: 'private', text: '以阜姆问题换取意大利在赔款上的支持。' },
         memory: '你与意大利谈过阜姆与赔款的交换。',
@@ -301,7 +299,7 @@ Object.assign(NPCS, {
         title: '试探意大利是否会退出会议',
         sub: '判断奥兰多的威胁是姿态，还是已经写进了日程。',
         quote: '“如果阜姆没有结果，意大利代表团还会留在巴黎吗？”',
-        outcome: '奥兰多没有回答。但他的随员已经在收拾行李。你意识到，意大利的退出威胁并不是空话。',
+        outcome: '奥兰多说完，看了一眼正在收拾行李的随员。你意识到，意大利的退出威胁并不是空话。',
         effects: { allies: 2, security: 1, exposure: -1 },
         memory: '你知道意大利的退出威胁并非空话。',
         used: false
@@ -320,7 +318,7 @@ Object.assign(NPCS, {
     color: '#704e63',
     x: 86,
     y: 52,
-    room: 'press',
+    room: 'china',
     unlockDay: 1,
     publicGoal: '争取收回德国在山东的权益，维护中国作为战胜国的主权与尊严。',
     hiddenGoal: '他明白大国可能把山东当作交易筹码；但他不会轻易放弃公开立场。',
@@ -342,8 +340,8 @@ Object.assign(NPCS, {
         id: 'koo-private',
         tag: 'private',
         title: '以支持中国诉求换取亚洲舆论与情报',
-        sub: '在新闻厅角落提出一个不写入正式记录的互惠安排。',
-        quote: '“如果法国在山东问题上说一句公道话，中国代表团会记住这件事。”',
+        sub: '在中国会场角落提出一个不写入正式记录的互惠安排。',
+        quote: '“如果我把山东异议带回法国代表团，您愿意交给我一份书面陈述吗？”',
         outcome: '顾维钧说，中国没有太多筹码，但会记住谁在关键时刻说过真话。这句话比一份备忘录更难从记忆里删掉。',
         effects: { legitimacy: 4, allies: 2, domestic: 3, exposure: 8 },
         promise: { type: 'private', text: '以支持山东主张换取中国代表团的合作。' },
@@ -367,12 +365,12 @@ Object.assign(NPCS, {
     id: 'journalist',
     name: '埃莉诺·沃克',
     short: '埃莉诺',
-    role: '《巴黎晨报》记者 · 走廊里的放大器',
+    role: '《巴黎晨报》记者 · 新闻发布厅',
     initials: 'EW',
     color: '#ad7b3f',
     x: 64,
     y: 55,
-    room: 'corridor',
+    room: 'press',
     unlockDay: 1,
     publicGoal: '拿到能登上头版的独家消息。',
     hiddenGoal: '她并不效忠任何代表团；她效忠的是故事、销量和下一次匿名消息。',
@@ -668,7 +666,7 @@ const dom = {
 
 let audioContext = null;
 let toastTimer = null;
-let movementTimer = null;
+let movementFrame = null;
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -708,26 +706,9 @@ function playSound(kind = 'click') {
   if (!state.soundOn) return;
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    const now = audioContext.currentTime;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const tones = {
-      click: { frequency: 520, duration: 0.045, volume: 0.018, type: 'sine' },
-      success: { frequency: 760, duration: 0.12, volume: 0.025, type: 'sine' },
-      alert: { frequency: 180, duration: 0.22, volume: 0.028, type: 'triangle' },
-      move: { frequency: 340, duration: 0.06, volume: 0.012, type: 'sine' }
-    };
-    const tone = tones[kind] || tones.click;
-    oscillator.type = tone.type;
-    oscillator.frequency.setValueAtTime(tone.frequency, now);
-    if (kind === 'success') oscillator.frequency.exponentialRampToValueAtTime(1040, now + tone.duration);
-    if (kind === 'alert') oscillator.frequency.exponentialRampToValueAtTime(115, now + tone.duration);
-    gain.gain.setValueAtTime(tone.volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + tone.duration);
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-    oscillator.start(now);
-    oscillator.stop(now + tone.duration);
+    const cues = { click:[74], move:[57], success:[67,74], alert:[62,61] };
+    const notes = cues[kind] || cues.click;
+    notes.forEach((note,i) => piano(note, kind === 'move' ? .08 : .22, .038, i*.115));
   } catch (error) {
     // Audio is a nice-to-have; the game remains fully playable without it.
   }
@@ -859,10 +840,19 @@ function renderNews() {
   dom.tickerText.textContent = `${news.headline} — ${news.deck}`;
 }
 
+function delegateLocation(npc) {
+  const { x, y } = ROOM_POSITIONS[npc.room];
+  const offsets = { clemenceau: -3.5, foch: 3.5, wilson: -3.5, gray: 3.5 };
+  return { x: x + (offsets[npc.id] || 0), y: y + 4, room: npc.room };
+}
+
 function renderNpcVisibility() {
   $$('.npc').forEach((element) => {
     const npc = NPCS[element.dataset.npc];
     if (!npc) return;
+    const location = delegateLocation(npc);
+    element.style.setProperty('--x', location.x + '%');
+    element.style.setProperty('--y', location.y + '%');
     const visible = isNpcVisible(npc) && state.started && state.phase !== 'ending';
     element.hidden = !visible;
     element.classList.toggle('visible', visible);
@@ -886,6 +876,7 @@ function renderAll() {
   renderNews();
   renderNpcVisibility();
   renderPlayer();
+  $('#saveBtn').disabled = !state.started;
   dom.apBadge.textContent = `${state.ap} / ${state.maxAp} 会面`;
   const phaseLabels = { morning: '晨间', evening: '晚间', treaty: '最后草案', ending: '闭幕' };
   const phaseLabel = phaseLabels[state.phase] || '磋商';
@@ -901,25 +892,205 @@ function renderAll() {
   const availableNpcCount = Object.values(NPCS).filter((npc) => isNpcVisible(npc) && !npc.resolved).length;
   dom.availableCount.textContent = availableNpcCount > 0 ? `今日可会谈 ${availableNpcCount} 人` : '今日已无可会谈角色，请结束这一天';
   dom.availableCount.closest('.availability-line').classList.toggle('danger', availableNpcCount === 0);
-  const canEnd = state.started && state.phase !== 'treaty' && state.phase !== 'ending';
+  const canEnd = state.started && state.phase === 'morning';
   dom.endDayBtn.disabled = !canEnd;
   dom.endDayBtn.querySelector('span').innerHTML = state.ap > 0 ? '结束这一天 <b>→</b>' : '进入晚间简报 <b>→</b>';
   dom.endDayHint.textContent = state.ap > 0 ? `今天还可进行 ${state.ap} 次会面` : '今天没有剩余会面';
+  renderSandbox();
+  checkpoint();
 }
 
-function movePlayerTo(x, y, room = null, note = '') {
-  clearTimeout(movementTimer);
-  state.player = { x, y };
-  if (room) state.currentRoom = room;
+function cancelWalk() {
+  cancelAnimationFrame(movementFrame);
+  movementFrame = null;
+  dom.player.classList.remove('walking');
+  $('#walkRoute').setAttribute('points', '');
+}
+
+function canExplore() {
+  return state.started && state.phase === 'morning'
+    && dom.modalOverlay.classList.contains('hidden')
+    && dom.dialoguePanel.classList.contains('hidden');
+}
+
+function movePlayerTo(x, y, room, onArrival) {
+  if (movementFrame !== null) return;
+  stopFreeWalk();
+  const origin = state.currentRoom;
+  const current = [state.player.x, state.player.y];
+  const destination = [x, y];
+  const mid = ROOM_POSITIONS.corridor.y;
+  const fromDoor = origin === 'corridor' ? current[0] : ROOM_POSITIONS[origin].x;
+  const toDoor = room === 'corridor' ? x : ROOM_POSITIONS[room].x;
+  const bothInHall = origin === 'corridor' && room === 'corridor';
+  const route = origin === room && !bothInHall ? [current, destination]
+    : [current, [fromDoor, current[1]], [fromDoor, mid], [toDoor, mid], [toDoor, y], destination];
+  const segments = route.slice(1).map((point, index) => {
+    const start = route[index];
+    return { start, point, length: Math.hypot(point[0] - start[0], point[1] - start[1]) };
+  }).filter((segment) => segment.length > 0);
+  const total = segments.reduce((sum, segment) => sum + segment.length, 0);
+  function arrive() {
+    cancelWalk();
+    state.player = { x, y };
+    state.currentRoom = room;
+    renderPlayer();
+    const viewport = $('#mapViewport');
+    const targetLeft = $('#map').offsetWidth * x / 100;
+    const targetTop = $('#map').offsetHeight * y / 100;
+    if (targetLeft < viewport.scrollLeft + 20 || targetLeft > viewport.scrollLeft + viewport.clientWidth - 20)
+      viewport.scrollLeft = targetLeft - viewport.clientWidth / 2;
+    if (targetTop < viewport.scrollTop + 50 || targetTop > viewport.scrollTop + viewport.clientHeight - 20)
+      viewport.scrollTop = targetTop - viewport.clientHeight / 2;
+    renderSandbox();
+    setMapNote(`已抵达${ROOM_POSITIONS[room].label}`);
+    checkpoint();
+    if (canExplore()) onArrival?.();
+  }
+  if (!total || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    arrive();
+    return;
+  }
+  $('#walkRoute').setAttribute('points', route.map((point) => point.join(',')).join(' '));
+  const startTime = performance.now();
+  const duration = clamp(total * 12, 220, 1550);
   dom.player.classList.add('walking');
-  renderPlayer();
-  if (note) setMapNote(note);
-  movementTimer = setTimeout(() => dom.player.classList.remove('walking'), 900);
+  setMapNote(`前往${ROOM_POSITIONS[room].label}…`);
+  function step(now) {
+    const ratio = (now - startTime) / duration;
+    if (ratio >= 1) {
+      arrive();
+      return;
+    }
+    let distance = Math.max(0, ratio) * total;
+    const segment = segments.find((part) => {
+      if (distance <= part.length) return true;
+      distance -= part.length;
+      return false;
+    }) || segments.at(-1);
+    const progress = distance / segment.length;
+    state.player = {
+      x: segment.start[0] + (segment.point[0] - segment.start[0]) * progress,
+      y: segment.start[1] + (segment.point[1] - segment.start[1]) * progress
+    };
+    renderPlayer();
+    movementFrame = requestAnimationFrame(step);
+  }
+  movementFrame = requestAnimationFrame(step);
+  renderSandbox();
+}
+
+function discoveredHere() {
+  return DIPLOMACY_FILES.find((file) => file.room === state.currentRoom
+    && state.day >= file.day && !state.evidence.includes(file.id));
+}
+
+function renderSandbox() {
+  const active = state.started && state.phase === 'morning' && movementFrame === null;
+  const file = discoveredHere();
+  $('#archiveBtn').disabled = !active;
+  $('#archiveBtn').textContent = `史料与任务 ${state.evidence.length}/3`;
+  $('#stationBtn').disabled = !active || (!file && state.currentRoom !== 'main');
+  $('#stationBtn').textContent = file ? '查阅桌上史料' : state.currentRoom === 'main' ? '打开条约工作台' : '暂无待查文件';
+  $('#roomStatus').textContent = movementFrame !== null ? '行进中' : `${ROOM_POSITIONS[state.currentRoom].label} · 方向键移动 · E 互动`;
+  $$('.room').forEach((room) => {
+    const hasFile = state.started && state.phase === 'morning' && DIPLOMACY_FILES.some((entry) =>
+      entry.room === room.dataset.room && state.day >= entry.day && !state.evidence.includes(entry.id));
+    room.classList.toggle('has-file', hasFile);
+    if (!room.dataset.baseLabel) room.dataset.baseLabel = room.getAttribute('aria-label');
+    room.setAttribute('aria-label', room.dataset.baseLabel + (hasFile ? '（有待查史料）' : ''));
+  });
+}
+
+function fileLinks(file) {
+  const url = `https://history.state.gov/historicaldocuments/frus1919Parisv${file.volume}/${file.document}`;
+  return `<div class="source-links">
+    <a href="assets/documents/${file.record}.pdf" target="_blank" rel="noopener">本地 PDF（资料排印版）</a>
+    <a href="${url}" target="_blank" rel="noopener noreferrer">FRUS 原始条目</a>
+  </div>`;
+}
+
+function collectAtStation() {
+  if (!canExplore() || movementFrame !== null) return;
+  const file = discoveredHere();
+  if (file) {
+    state.evidence.push(file.id);
+    checkpoint();
+    renderSandbox();
+    showToast(`已收录：《${file.title}》`);
+  }
+  if (file || state.currentRoom === 'main') showSandboxArchive($('#stationBtn'));
+}
+
+function showSandboxArchive(opener) {
+  if (!canExplore() || movementFrame !== null) return;
+  const atDesk = state.currentRoom === 'main';
+  const remaining = BRIEF_LIMIT - state.briefings.length;
+  showModal(`
+    <div class="modal-kicker">法国代表团 · 工作档案</div>
+    <h2>${atDesk ? '条约工作台' : '史料与任务'}</h2>
+    <div class="modal-subtitle">本局仍可递交 ${remaining} 份备忘录</div>
+    <div class="archive-dossiers">
+      ${DIPLOMACY_FILES.filter((file) => file.room).map((file) => {
+        const found = state.evidence.includes(file.id);
+        const filed = state.briefings.includes(file.id);
+        const heading = `<h3>${file.title}</h3>`;
+        if (!found) {
+          return `<article class="dossier-card">${heading}<p>第 ${file.day} 日起 · 前往${ROOM_POSITIONS[file.room].label}查阅。</p></article>`;
+        }
+        const status = filed ? '已递交' : !remaining ? '递交名额已满' : atDesk ? '递交备忘录' : '前往主会场工作台';
+        const effects = Object.entries(file.effects).map(([key, value]) =>
+          `${statLabelFor(key)} ${value > 0 ? '+' : ''}${value}`).join(' · ');
+        return `<article class="dossier-card">
+          <div class="modal-kicker">${file.date} · ${file.record}</div>${heading}
+          <p>${file.summary}</p>${fileLinks(file)}
+          <p class="dossier-proposal"><b>反事实任务 · ${file.task}</b><br>${file.proposal}<br>${effects}</p>
+          <button class="secondary-button" data-brief="${file.id}" type="button" ${!atDesk || !remaining || filed ? 'disabled' : ''}>${status}</button>
+        </article>`;
+      }).join('')}
+    </div>
+    <div class="modal-actions"><button class="primary-button" id="closeArchiveBtn" type="button">返回会场</button></div>
+  `);
+  $('#closeArchiveBtn').addEventListener('click', () => {
+    hideModal();
+    if (opener && !opener.disabled) opener.focus();
+    else $('#archiveBtn').focus();
+  });
+  $$('[data-brief]', dom.modalCard).forEach((button) => button.addEventListener('click', () => {
+    const file = DIPLOMACY_FILES.find((entry) => entry.id === button.dataset.brief);
+    if (!file || state.phase !== 'morning' || state.currentRoom !== 'main'
+      || !state.evidence.includes(file.id) || state.briefings.includes(file.id)
+      || state.briefings.length >= BRIEF_LIMIT) return;
+    state.briefings.push(file.id);
+    applyEffects(file.effects);
+    renderAll();
+    hideModal();
+    showSandboxArchive(opener);
+    (dom.modalCard.querySelector('[data-brief]:not(:disabled)') || $('#closeArchiveBtn')).focus();
+    showToast(`已递交「${file.task}」，条约指标已更新。`);
+  }));
+  $('#closeArchiveBtn').focus();
+}
+
+function sandboxKeydown(event) {
+  if (event.key === 'Escape' && !dom.modalOverlay.classList.contains('hidden')) {
+    $('#closeArchiveBtn')?.click();
+    return;
+  }
+  if (!canExplore() || movementFrame !== null || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'e' && !event.repeat) {
+    event.preventDefault();
+    collectAtStation();
+    return;
+  }
+  beginFreeStep(event, key);
 }
 
 function showModal(html) {
   dom.modalCard.innerHTML = html;
   dom.modalOverlay.classList.remove('hidden');
+  dom.modalCard.scrollTop = 0;
 }
 
 function hideModal() {
@@ -955,12 +1126,13 @@ function showDayBriefing() {
   $('#beginDayBtn').addEventListener('click', () => {
     playSound('success');
     hideModal();
-    setMapNote('点击人物，走近并开始磋商');
+    setMapNote('按住方向键或 WASD 行走，点地面前往目的地，点人物交谈，按 E 查档');
     renderAll();
   });
 }
 
 function startGame() {
+  cancelWalk();
   state = clone(INITIAL_STATE);
   state.started = true;
   state.soundOn = dom.soundBtn.dataset.sound !== 'off';
@@ -975,6 +1147,7 @@ function startGame() {
   state.lastNews = computeNews();
   renderAll();
   playSound('success');
+  syncMusic();
   showDayBriefing();
 }
 
@@ -999,6 +1172,7 @@ function askRestart() {
 }
 
 function resetGame() {
+  cancelWalk();
   const soundOn = state.soundOn;
   state = clone(INITIAL_STATE);
   state.soundOn = soundOn;
@@ -1010,6 +1184,8 @@ function resetGame() {
   hideModal();
   closeDialoguePanel();
   dom.startOverlay.classList.remove('hidden');
+  updateResumeButton();
+  syncMusic();
   renderAll();
   playSound('click');
 }
@@ -1070,7 +1246,7 @@ function openDialogue(npcId) {
     return;
   }
   if (state.ap <= 0) {
-    showToast('今天的会面已经用完。先进入晚间简报。');
+    showToast('今天的会面已经用完。点击「结束这一天」进入晚间简报。');
     return;
   }
   const options = availableOptions(npc);
@@ -1083,18 +1259,18 @@ function openDialogue(npcId) {
   const memory = npc.memory || npc.initialMemory;
   dom.dialogueContent.innerHTML = `
     <div class="dialogue-top">
-      <div class="dialogue-heading">
+      <div class="dialogue-heading" data-npc="${npcId}">
         <div class="dialogue-portrait" style="--portrait-color:${npc.color}">${npc.initials}</div>
         <div>
           <div class="dialogue-name">${npc.name}</div>
           <div class="dialogue-role">${npc.role}</div>
         </div>
       </div>
-      <p class="dialogue-goal"><b>公开目标：</b>${npc.publicGoal}</p>
+      <p class="speech"><b>${npc.short}</b>${TALKS[npc.id][0]}</p>
       <div class="memory-strip"><b>他记得：</b>${memory}</div>
     </div>
     <div class="dialogue-body">
-      <p class="dialogue-prompt">本场会谈只能选择一次 · 选择后立即锁定 · 今日剩余 ${state.ap} 次</p>
+      <p class="dialogue-prompt">你如何回答？选定后将记入会谈记录 · 今日剩余 ${state.ap} 次</p>
       <div class="options">
         ${options.map((option) => `
           <button class="option" type="button" data-option="${option.id}">
@@ -1102,7 +1278,7 @@ function openDialogue(npcId) {
               <span class="option-tag ${option.tag}">${tagLabel(option.tag)}</span>
               <span class="promise-day">${option.effects.exposure > 0 ? '有暴露风险' : option.effects.exposure < 0 ? '降低风险' : '低风险'}</span>
             </div>
-            <div class="option-title">${option.title}</div>
+            <div class="option-title">${option.quote}</div>
             <div class="option-sub">${option.sub}</div>
             <div class="option-effects">${optionEffectChips(option)}</div>
           </button>
@@ -1111,6 +1287,7 @@ function openDialogue(npcId) {
     </div>
   `;
   dom.dialoguePanel.classList.remove('hidden');
+  dom.dialoguePanel.scrollTop = 0;
   playSound('click');
 
   $$('.option', dom.dialogueContent).forEach((button) => {
@@ -1181,7 +1358,7 @@ function chooseOption(npcId, optionId) {
 
   dom.dialogueContent.innerHTML = `
     <div class="dialogue-top">
-      <div class="dialogue-heading">
+      <div class="dialogue-heading" data-npc="${npcId}">
         <div class="dialogue-portrait" style="--portrait-color:${npc.color}">${npc.initials}</div>
         <div>
           <div class="dialogue-name">${npc.name}</div>
@@ -1192,7 +1369,8 @@ function chooseOption(npcId, optionId) {
     </div>
     <div class="dialogue-body">
       <div class="outcome">
-        <p class="outcome-quote">${option.quote}</p>
+        <p class="speech yours"><b>你 · 法国特使</b>${option.quote}</p>
+        <p class="speech"><b>${npc.short}</b>${TALKS[npc.id][npc.options.indexOf(option) + 1]}</p>
         <p class="outcome-text">${option.outcome}</p>
         <div class="delta-row">${changes.map((change) => deltaChip(change, true)).join('')}</div>
         ${promiseHtml}
@@ -1208,7 +1386,7 @@ function chooseOption(npcId, optionId) {
     playSound('click');
     closeDialoguePanel();
     if (state.ap <= 0) {
-      setTimeout(endDay, 240);
+      endDay();
     }
   });
 }
@@ -1219,6 +1397,11 @@ function latestPrivatePromise() {
 
 function endDay() {
   if (state.phase === 'ending' || state.phase === 'treaty') return;
+  if (movementFrame !== null) {
+    cancelWalk();
+    const { x, y } = ROOM_POSITIONS[state.currentRoom];
+    state.player = { x, y };
+  }
   closeDialoguePanel();
   state.ap = 0;
   state.phase = 'evening';
@@ -1355,7 +1538,7 @@ function showFinalTreaty() {
     <div class="modal-kicker">第 5 日 · 最后草案</div>
     <h2>签字之前</h2>
     <div class="modal-subtitle">协约国代表团 · 闭门会议</div>
-    <div class="modal-headline">桌上只剩三份文本，而历史不会给你第四次修改的机会。</div>
+    <div class="modal-headline">先选定谈判立场，再逐条修改决议。签署后，全文将装入本局结案档案。</div>
     <div class="modal-body">
       五天以来，你在主会场、走廊和花园之间留下了许多承诺。现在的问题是：哪一份承诺会变成条约，哪一份会变成未来的战争理由？
       <div class="final-grid">${finalStatGrid()}</div>
@@ -1376,9 +1559,7 @@ function showFinalTreaty() {
     </div>
   `);
 
-  $$('.treaty-option', dom.modalCard).forEach((button) => {
-    button.addEventListener('click', () => chooseTreaty(button.dataset.posture));
-  });
+  mountResolutionEditor();
 }
 
 function chooseTreaty(posture) {
@@ -1389,7 +1570,9 @@ function chooseTreaty(posture) {
   };
   state.finalPosture = posture;
   const changes = applyEffects(effectsByPosture[posture]);
+  state.signatureDeltas = changes;
   state.phase = 'ending';
+  syncMusic();
   renderAll();
   playSound(posture === 'hard' ? 'alert' : 'success');
   const ending = classifyEnding();
@@ -1452,6 +1635,8 @@ function showEnding(ending, changes) {
   const publicPromises = state.promises.filter((promise) => promise.type === 'public');
   const privatePromises = state.promises.filter((promise) => promise.type === 'private');
   const exposed = state.promises.filter((promise) => promise.exposed);
+  const historicalRecord = DIPLOMACY_FILES.find((file) => file.id === 'signature');
+  const appliedBriefs = DIPLOMACY_FILES.filter((file) => state.briefings.includes(file.id));
   const postureLabel = {
     hard: '强硬草案',
     balanced: '平衡修正案',
@@ -1462,19 +1647,26 @@ function showEnding(ending, changes) {
     <div class="modal-kicker">${ending.kicker}</div>
     <h2>${ending.title}</h2>
     <div class="modal-subtitle">1919 · 凡尔赛 · 你的反事实档案</div>
+    <div class="archive-art" aria-hidden="true"></div>
     <div class="modal-headline">${ending.text}</div>
     <div class="modal-body">
-      <b>最终选择：</b>${postureLabel}
+      <b>会议闭幕 · ${postureLabel}</b>
+      <article class="signed-copy"><h3>法国代表团最终决议</h3><p>${escapeHtml(state.resolutionText || "")}</p></article>
       <div class="final-grid">${finalStatGrid()}</div>
       <div class="delta-row">${changes.map((change) => deltaChip(change, true)).join('')}</div>
       <ul class="modal-list">
         <li>你留下了 ${publicPromises.length} 条公开承诺，${privatePromises.length} 条私下交易。</li>
         <li>${exposed.length ? `其中 ${exposed.length} 条秘密记录被公开。` : '没有秘密记录被公开。'}</li>
+        <li>本局递交 ${appliedBriefs.length} / ${BRIEF_LIMIT} 份反事实备忘录${appliedBriefs.length ? ` · ${appliedBriefs.map((file) => file.task).join('、')}` : ''}。</li>
         <li>历史对照：真实的《凡尔赛条约》于 1919 年 6 月 28 日签署；德国未参与条款起草，赔款、战争责任与安全安排深刻影响了战后秩序。</li>
       </ul>
+      <article class="dossier-card">
+        <div class="modal-kicker">历史对照 · ${historicalRecord.date}</div>
+        <h3>${historicalRecord.title}</h3><p>${historicalRecord.summary}</p>${fileLinks(historicalRecord)}
+      </article>
     </div>
     <div class="modal-actions">
-      <button class="primary-button" id="restartAfterEndBtn" type="button">再来一局 <span>→</span></button>
+      <button class="primary-button" id="restartAfterEndBtn" type="button">返回封面 <span>→</span></button>
     </div>
   `);
 
@@ -1485,7 +1677,7 @@ function attachNpcHandlers() {
   $$('.npc').forEach((element) => {
     const activate = (event) => {
       if (event) event.stopPropagation();
-      if (!state.started || state.phase === 'ending' || state.phase === 'treaty') return;
+      if (!canExplore() || movementFrame !== null) return;
       const npc = NPCS[element.dataset.npc];
       if (!npc || !isNpcVisible(npc)) return;
       if (npc.resolved) {
@@ -1500,11 +1692,11 @@ function attachNpcHandlers() {
         showToast(`${npc.short}今天没有新的议题。`);
         return;
       }
-      closeDialoguePanel();
-      movePlayerTo(npc.x, npc.y, npc.room, `你走向${npc.short}。走廊里有人看见了你。`);
+      const location = delegateLocation(npc);
+      const seat = ROOM_POSITIONS[location.room];
+      const beside = location.x <= seat.x ? 3.2 : -3.2;
+      movePlayerTo(location.x + beside, location.y + 3, location.room, () => openDialogue(npc.id));
       playSound('move');
-      clearTimeout(element._talkTimer);
-      element._talkTimer = setTimeout(() => openDialogue(npc.id), 920);
     };
     element.dataset.bound = 'true';
     element.addEventListener('click', activate);
@@ -1520,11 +1712,13 @@ function attachNpcHandlers() {
 function attachRoomHandlers() {
   $$('.room').forEach((element) => {
     element.dataset.bound = 'true';
-    element.addEventListener('click', () => {
-      if (!state.started || state.phase === 'ending' || state.phase === 'treaty') return;
+    element.addEventListener('click', (event) => {
+      if (!canExplore() || movementFrame !== null) return;
       const room = ROOM_POSITIONS[element.dataset.room];
       if (!room) return;
-      movePlayerTo(room.x, room.y, element.dataset.room, `你来到${room.label}。`);
+      const rect = dom.map.getBoundingClientRect();
+      const point = event.detail ? { x: (event.clientX - rect.left) / rect.width * 100, y: (event.clientY - rect.top) / rect.height * 100 } : room;
+      movePlayerTo(point.x, point.y, element.dataset.room);
       playSound('move');
     });
   });
@@ -1535,6 +1729,7 @@ function toggleSound() {
   dom.soundBtn.dataset.sound = state.soundOn ? 'on' : 'off';
   dom.soundBtn.textContent = state.soundOn ? '音效：开' : '音效：关';
   if (state.soundOn) playSound('click');
+  checkpoint();
 }
 
 
@@ -1583,7 +1778,7 @@ function runSelfTest() {
 
   const roomElements = $$('.room');
   const validRooms = roomElements.every((element) => element.dataset.room && ROOM_POSITIONS[element.dataset.room] && element.dataset.bound === 'true');
-  add('房间按钮与移动处理器', roomElements.length === 8 && validRooms, `${roomElements.length} / 8 个房间已绑定`);
+  add('房间按钮与移动处理器', roomElements.length === Object.keys(FLOOR_PLAN).length && validRooms, `${roomElements.length} / ${Object.keys(FLOOR_PLAN).length} 个房间已绑定`);
 
   const npcElements = $$('.npc');
   const validNpcElements = npcElements.every((element) => element.dataset.npc && NPCS[element.dataset.npc] && element.getAttribute('role') === 'button' && element.dataset.bound === 'true');
@@ -1653,6 +1848,27 @@ function runSelfTest() {
   });
 }
 
+function setupMapView() {
+  const viewport = $('#mapViewport');
+  const map = $('#map');
+  const levels = [1, 1.25, 1.5, 2];
+  let level = matchMedia('(max-width: 680px)').matches ? 2 : 1;
+  function applyZoom() {
+    map.style.setProperty('--map-scale', levels[level]);
+    $('#zoomValue').textContent = Math.round(levels[level] * 100) + '%';
+    $('#zoomOut').disabled = level === 0;
+    $('#zoomIn').disabled = level === levels.length - 1;
+    viewport.scrollLeft = map.offsetWidth * state.player.x / 100 - viewport.clientWidth / 2;
+    viewport.scrollTop = map.offsetHeight * state.player.y / 100 - viewport.clientHeight / 2;
+  }
+  $('#zoomOut').addEventListener('click', () => { level = Math.max(0, level - 1); applyZoom(); });
+  $('#zoomIn').addEventListener('click', () => { level = Math.min(levels.length - 1, level + 1); applyZoom(); });
+  $('#labelToggle').addEventListener('click', (event) => {
+    event.currentTarget.setAttribute('aria-pressed', String(!map.classList.toggle('hide-names')));
+  });
+  applyZoom();
+}
+
 function init() {
   Object.values(NPCS).forEach((npc) => {
     npc.initialMemory = npc.memory;
@@ -1661,12 +1877,17 @@ function init() {
 
   dom.soundBtn.dataset.sound = 'on';
   ['startBtn', 'startSelfTestBtn', 'restartBtn', 'soundBtn', 'selfTestBtn', 'endDayBtn'].forEach((key) => { dom[key].dataset.bound = 'true'; });
-  dom.startBtn.addEventListener('click', startGame);
+  dom.startBtn.addEventListener('click', () => {
+    if (!readSave() || window.confirm('开始新一局会替换本机存档，继续吗？')) startGame();
+  });
   dom.startSelfTestBtn.addEventListener('click', runSelfTest);
   dom.restartBtn.addEventListener('click', askRestart);
   dom.soundBtn.addEventListener('click', toggleSound);
   dom.selfTestBtn.addEventListener('click', runSelfTest);
   dom.endDayBtn.addEventListener('click', requestEndDay);
+  $('#archiveBtn').addEventListener('click', () => showSandboxArchive($('#archiveBtn')));
+  $('#stationBtn').addEventListener('click', collectAtStation);
+  document.addEventListener('keydown', sandboxKeydown);
   dom.closeDialogue.addEventListener('click', () => {
     playSound('click');
     closeDialoguePanel();
@@ -1678,8 +1899,10 @@ function init() {
     }
   });
 
+  setupConference();
   attachNpcHandlers();
   attachRoomHandlers();
+  setupMapView();
   state.lastNews = computeNews();
   renderAll();
 }
