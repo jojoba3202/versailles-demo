@@ -19,6 +19,7 @@ const STAT_SHORT = {
 
 const INITIAL_STATE = {
   started: false,
+  dialogueLog: {},
   day: 1,
   ap: 2,
   maxAp: 2,
@@ -86,7 +87,7 @@ const DAYS = [
     day: 5,
     name: '第 5 日',
     subtitle: '签字之前',
-    headline: '签字桌已经摆好，但没有人确定德国会不会来',
+    headline: '签字桌已经摆好；德国已接受条件，剩下的是程序与执行风险',
     agenda: '这是最后的选择：强硬、平衡，还是妥协。历史会记住你签下了什么。',
     counsel: '没有完美结局。只有你愿意承担的那一种后果。'
   }
@@ -256,17 +257,17 @@ Object.assign(NPCS, {
   },
   orlando: {
     id: 'orlando',
-    name: '维托里奥·奥兰多',
-    short: '奥兰多',
-    role: '意大利总理 · 领土承诺的追逐者',
-    initials: 'VO',
+    name: '托马索·蒂托尼',
+    short: '蒂托尼',
+    role: '意大利外长 · 新政府代表',
+    initials: 'TT',
     color: '#756340',
     x: 24,
     y: 78,
     room: 'italy',
     unlockDay: 1,
-    publicGoal: '兑现意大利对阜姆和达尔马提亚的领土要求。',
-    hiddenGoal: '如果公开得不到，他愿意接受一笔足够体面的秘密交换。',
+    publicGoal: '在新政府授权范围内维护意大利利益，协调尚未解决的亚得里亚海议题。',
+    hiddenGoal: '游戏设定：希望取得可向罗马报告的具体安排，不代表真实秘密承诺。',
     memory: '他还没有记住你做过什么。',
     options: [
       {
@@ -275,7 +276,7 @@ Object.assign(NPCS, {
         title: '公开支持意大利的领土诉求',
         sub: '用一次公开支持换取意大利在会议中的合作。',
         quote: '“意大利的牺牲不能被遗忘，阜姆问题必须被认真对待。”',
-        outcome: '奥兰多向你表示感谢。但法国报纸开始质问：为什么要在意大利的野心上浪费法国的筹码？',
+        outcome: '蒂托尼向你表示感谢。但法国报纸开始质问：为什么要在意大利的野心上浪费法国的筹码？',
         effects: { allies: 5, acceptance: -4, domestic: -2, legitimacy: -2 },
         promise: { type: 'public', text: '在领土问题上支持意大利。' },
         memory: '你公开支持过意大利的领土要求。',
@@ -287,7 +288,7 @@ Object.assign(NPCS, {
         title: '私下暗示支持阜姆换取赔款配合',
         sub: '在宴会厅的桌边谈一笔不能被记录的交换。',
         quote: '“如果意大利在赔款问题上帮法国一把，阜姆也许可以有别的安排。”',
-        outcome: '奥兰多压低声音说：“只要不是公开的，一切都还可以谈。”门外传来皮鞋声。他等脚步走远才递出备忘录。',
+        outcome: '蒂托尼压低声音说：“只要不是公开的，一切都还可以谈。”门外传来皮鞋声。他等脚步走远才递出备忘录。',
         effects: { allies: 7, acceptance: 4, domestic: -3, legitimacy: -1, exposure: 11 },
         promise: { type: 'private', text: '以阜姆问题换取意大利在赔款上的支持。' },
         memory: '你与意大利谈过阜姆与赔款的交换。',
@@ -296,12 +297,12 @@ Object.assign(NPCS, {
       {
         id: 'orlando-intel',
         tag: 'intel',
-        title: '试探意大利是否会退出会议',
-        sub: '判断奥兰多的威胁是姿态，还是已经写进了日程。',
-        quote: '“如果阜姆没有结果，意大利代表团还会留在巴黎吗？”',
-        outcome: '奥兰多说完，看了一眼正在收拾行李的随员。你意识到，意大利的退出威胁并不是空话。',
+        title: '试探意大利新政府的政策空间',
+        sub: '询问政府更替后代表团能够承担的承诺。',
+        quote: '“新政府会如何处理尚未解决的领土争议？”',
+        outcome: '蒂托尼解释他必须向罗马报告，无法在此刻独自确定新政府的全部立场。',
         effects: { allies: 2, security: 1, exposure: -1 },
-        memory: '你知道意大利的退出威胁并非空话。',
+        memory: '你了解到意大利新政府存在授权约束。',
         used: false
       }
     ]
@@ -834,7 +835,7 @@ function computeNews() {
 
 function renderNews() {
   const news = state.lastNews || computeNews();
-  dom.newsSource.textContent = news.source;
+  dom.newsSource.textContent = "模拟新闻 · " + news.source;
   dom.newsHeadline.textContent = news.headline;
   dom.newsDeck.textContent = news.deck;
   dom.tickerText.textContent = `${news.headline} — ${news.deck}`;
@@ -1027,16 +1028,19 @@ function showSandboxArchive(opener) {
   const atDesk = state.currentRoom === 'main';
   const remaining = BRIEF_LIMIT - state.briefings.length;
   showModal(`
+    <span class="scroll-rod" aria-hidden="true"></span>
+    <header class="scroll-heading">
     <div class="modal-kicker">法国代表团 · 工作档案</div>
     <h2>${atDesk ? '条约工作台' : '史料与任务'}</h2>
     <div class="modal-subtitle">本局仍可递交 ${remaining} 份备忘录</div>
+    </header>
     <div class="archive-dossiers">
       ${DIPLOMACY_FILES.filter((file) => file.room).map((file) => {
         const found = state.evidence.includes(file.id);
         const filed = state.briefings.includes(file.id);
         const heading = `<h3>${file.title}</h3>`;
         if (!found) {
-          return `<article class="dossier-card">${heading}<p>第 ${file.day} 日起 · 前往${ROOM_POSITIONS[file.room].label}查阅。</p></article>`;
+          return `<article class="dossier-card dossier-locked"><span class="dossier-state">待查阅</span>${heading}<p>第 ${file.day} 日起 · 前往${ROOM_POSITIONS[file.room].label}查阅。</p></article>`;
         }
         const status = filed ? '已递交' : !remaining ? '递交名额已满' : atDesk ? '递交备忘录' : '前往主会场工作台';
         const effects = Object.entries(file.effects).map(([key, value]) =>
@@ -1050,7 +1054,8 @@ function showSandboxArchive(opener) {
       }).join('')}
     </div>
     <div class="modal-actions"><button class="primary-button" id="closeArchiveBtn" type="button">返回会场</button></div>
-  `);
+    <span class="scroll-rod" aria-hidden="true"></span>
+  `, 'archive-scroll');
   $('#closeArchiveBtn').addEventListener('click', () => {
     hideModal();
     if (opener && !opener.disabled) opener.focus();
@@ -1069,7 +1074,7 @@ function showSandboxArchive(opener) {
     (dom.modalCard.querySelector('[data-brief]:not(:disabled)') || $('#closeArchiveBtn')).focus();
     showToast(`已递交「${file.task}」，条约指标已更新。`);
   }));
-  $('#closeArchiveBtn').focus();
+  dom.modalCard.focus({ preventScroll: true });
 }
 
 function sandboxKeydown(event) {
@@ -1087,7 +1092,9 @@ function sandboxKeydown(event) {
   beginFreeStep(event, key);
 }
 
-function showModal(html) {
+function showModal(html, appearance = '') {
+  dom.modalCard.classList.toggle('archive-scroll', appearance === 'archive-scroll');
+  dom.modalCard.tabIndex = -1;
   dom.modalCard.innerHTML = html;
   dom.modalOverlay.classList.remove('hidden');
   dom.modalCard.scrollTop = 0;
@@ -1111,6 +1118,7 @@ function showDayBriefing() {
     <div class="modal-headline">${day.headline}</div>
     <div class="modal-body">
       今日议程：${day.agenda}
+      ${historicalBriefingHtml(day.day)}
       <ul class="modal-list">
         <li>上午与下午各有一次会面机会。你只能在有限的人之间做选择。</li>
         <li>公开表态会被记录，私下交易会提高暴露风险。</li>
@@ -1258,19 +1266,11 @@ function openDialogue(npcId) {
   state.currentNpc = npcId;
   const memory = npc.memory || npc.initialMemory;
   dom.dialogueContent.innerHTML = `
-    <div class="dialogue-top">
-      <div class="dialogue-heading" data-npc="${npcId}">
-        <div class="dialogue-portrait" style="--portrait-color:${npc.color}">${npc.initials}</div>
-        <div>
-          <div class="dialogue-name">${npc.name}</div>
-          <div class="dialogue-role">${npc.role}</div>
-        </div>
-      </div>
-      <p class="speech"><b>${npc.short}</b>${TALKS[npc.id][0]}</p>
-      <div class="memory-strip"><b>他记得：</b>${memory}</div>
-    </div>
+    ${meetingHeader(npc, '会谈中', memory)}
     <div class="dialogue-body">
-      <p class="dialogue-prompt">你如何回答？选定后将记入会谈记录 · 今日剩余 ${state.ap} 次</p>
+      <section class="formal-choices" aria-labelledby="choiceTitle">
+      <h3 id="choiceTitle">作出正式回应</h3>
+      <p class="dialogue-prompt">选定后记入会谈记录 · 今日剩余 ${state.ap} 次会面</p>
       <div class="options">
         ${options.map((option) => `
           <button class="option" type="button" data-option="${option.id}">
@@ -1284,10 +1284,13 @@ function openDialogue(npcId) {
           </button>
         `).join('')}
       </div>
+      </section>
     </div>
   `;
+  mountHistoricalChat(npcId);
   dom.dialoguePanel.classList.remove('hidden');
   dom.dialoguePanel.scrollTop = 0;
+  $('#meetingName').focus({ preventScroll: true });
   playSound('click');
 
   $$('.option', dom.dialogueContent).forEach((button) => {
@@ -1357,23 +1360,17 @@ function chooseOption(npcId, optionId) {
   ` : '';
 
   dom.dialogueContent.innerHTML = `
-    <div class="dialogue-top">
-      <div class="dialogue-heading" data-npc="${npcId}">
-        <div class="dialogue-portrait" style="--portrait-color:${npc.color}">${npc.initials}</div>
-        <div>
-          <div class="dialogue-name">${npc.name}</div>
-          <div class="dialogue-role">${npc.role}</div>
-        </div>
-      </div>
-      <div class="memory-strip"><b>会面记录：</b>${option.memory}</div>
-    </div>
-    <div class="dialogue-body">
+    ${meetingHeader(npc, '会谈已记录', option.memory)}
+    <div class="dialogue-body dialogue-result">
       <div class="outcome">
-        <p class="speech yours"><b>你 · 法国特使</b>${option.quote}</p>
-        <p class="speech"><b>${npc.short}</b>${TALKS[npc.id][npc.options.indexOf(option) + 1]}</p>
+        <div class="result-exchange">
+          ${meetingBubbleHtml('envoy', '你 · 法国特使', option.quote)}
+          ${meetingBubbleHtml(npcId, npc.short, TALKS[npc.id][npc.options.indexOf(option) + 1])}
+        </div>
         <p class="outcome-text">${option.outcome}</p>
         <div class="delta-row">${changes.map((change) => deltaChip(change, true)).join('')}</div>
         ${promiseHtml}
+        ${meetingRecordHtml(npcId)}
         <div class="memory-strip"><b>场景锁定：</b>本场会谈只能做出一次选择，其余选项已经关闭。</div>
         <div class="modal-actions">
           <button class="primary-button" id="finishMeetingBtn" type="button">${state.ap > 0 ? '结束会面' : '结束会面并进入晚间简报'} <span>→</span></button>
@@ -1381,6 +1378,8 @@ function chooseOption(npcId, optionId) {
       </div>
     </div>
   `;
+  dom.dialoguePanel.scrollTop = 0;
+  $('#meetingName').focus({ preventScroll: true });
 
   $('#finishMeetingBtn').addEventListener('click', () => {
     playSound('click');
@@ -1538,7 +1537,7 @@ function showFinalTreaty() {
     <div class="modal-kicker">第 5 日 · 最后草案</div>
     <h2>签字之前</h2>
     <div class="modal-subtitle">协约国代表团 · 闭门会议</div>
-    <div class="modal-headline">先选定谈判立场，再逐条修改决议。签署后，全文将装入本局结案档案。</div>
+    <div class="modal-headline">先选定反事实谈判立场，再编辑本局建议决议。游戏签署不等于真实和约获准修改。</div>
     <div class="modal-body">
       五天以来，你在主会场、走廊和花园之间留下了许多承诺。现在的问题是：哪一份承诺会变成条约，哪一份会变成未来的战争理由？
       <div class="final-grid">${finalStatGrid()}</div>
@@ -1553,7 +1552,7 @@ function showFinalTreaty() {
         </button>
         <button class="treaty-option" type="button" data-posture="soft">
           <b>接受温和方案</b>
-          <span>提高德国签字与长期和平的可能性；代价是法国国内会指责你软弱。</span>
+          <span>提高本局德国接受度；代价是法国国内会指责你软弱。</span>
         </button>
       </div>
     </div>

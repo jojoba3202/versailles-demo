@@ -5,7 +5,7 @@ const TALKS = {
   clemenceau: ['特使先生，条约签了以后，谁来守法国的边境？','把这句话带回议场。法国的边境得有人守。','萨尔可以谈，但你要给我一份能向议会交代的保证。','我需要的是遇事会兑现的保证。请先问伦敦。'],
   lloyd: ['一个无力偿付的德国，能给法国带来多少赔偿？','把援助的条件写清楚，伦敦才有办法讨论。','海军问题可以另谈。赔款也得让德国付得出来。','那恐怕只是一纸休战。我们还得和德国做邻居。'],
   wilson: ['设想一下，大小国家都能在同一张桌上请求公断。法国愿意给它机会吗？','那就请法国一起把国联盟约写得更有力量。','我可以支持这项保证。至于批准，我得回去面对参议院。','总统能在巴黎签字，不能代替参议院投票。'],
-  orlando: ['特使先生，您带来的是对意大利的支持，还是又一张让我们等待的便条？','请把阜姆列入议程，让我的代表团看到文字。','我愿意听听赔款的安排。我们的交换暂且留在这间屋里。','若带着空白回去，我很难说服同僚留下。'],
+  orlando: ['罗马已有新政府。请告诉我，法国准备如何处理未决议题？','请把建议形成文字，我才能转报。','我可以听取方案，但交换还需政府授权。','新政府必须重新评估这些问题，我不能替它作最终决定。'],
   koo: ['请先看山东的地图。讨论这些权利归属时，中国的意见会写在哪里？','请让秘书处记下您的立场。我希望它能进入正式记录。','我会记得您的支持。也请让公开文本留下痕迹。','如果原则在这里得不到兑现，您要我怎样向国内解释？'],
   journalist: ['明早报纸付印以前，法国代表团愿意让读者知道什么？','我会注明这是法国代表团的公开表态。','独家消息可以谈。我得先判断它值不值得刊发。','走廊上有人谈起一份备忘录。您也听到了吗？'],
   german: ['您肯来花园，至少说明签字之前还有人愿意听。','一条能执行的条约，得给我们留下恢复的可能。','我会转达。今晚这次见面，暂且留在我们之间。','那么我只好告辞。正式的回复会走另一条路。'],
@@ -14,12 +14,12 @@ const TALKS = {
   secretary: ['签字桌已经备好。特使先生，您的修改还要多久？','我会把表决列进日程。请您准备最后的文本。','我可以调整次序。请在代表离开前把条款送来。','有两个代表团问过离开的车次。我建议您尽快落笔。']
 };
 
-const SAVE_KEY = 'versailles1919.conference.v1';
+const SAVE_KEY = 'versailles1919.conference.v2';
 function checkpoint() {
   if (!state.started || movementFrame !== null) return false;
   try {
     const chosen = Object.values(NPCS).flatMap(npc => npc.options.filter(o => o.used).map(o => o.id));
-    localStorage.setItem(SAVE_KEY, JSON.stringify({version: 1, state, chosen}));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({version: 2, state, chosen}));
     return true;
   } catch { return false; }
 }
@@ -28,7 +28,7 @@ function readSave() {
   try {
     const entry = JSON.parse(localStorage.getItem(SAVE_KEY));
     const s = entry?.state;
-    if (entry?.version !== 1 || !s?.started || !Array.isArray(entry.chosen) ||
+    if (entry?.version !== 2 || !s?.started || !Array.isArray(entry.chosen) ||
       !Number.isInteger(s.day) || s.day < 1 || s.day > 5 || !['morning','evening','treaty','ending'].includes(s.phase) ||
       !ROOM_POSITIONS[s.currentRoom] || !Number.isFinite(s.player?.x) || !Number.isFinite(s.player?.y) ||
       !Object.keys(STAT_LABELS).every(k => Number.isFinite(s.stats?.[k])) ||
@@ -193,7 +193,7 @@ function setupConference() {
     }
   });
   $('.map-connectors path').setAttribute('d', paths.join(' '));
-  $$('.npc').forEach(el => el.style.setProperty('--figure','url("assets/conference/'+el.dataset.npc+'.png")'));
+  $$('.npc').forEach(el => el.style.setProperty('--figure','url("assets/conference/'+(el.dataset.npc==='orlando'?'italian-delegate':el.dataset.npc)+'.png")'));
   dom.map.addEventListener('click', event => {
     if (event.target.closest('.room,.npc') || !canExplore() || movementFrame !== null) return;
     const rect = dom.map.getBoundingClientRect(), x = (event.clientX-rect.left)*100/rect.width, y = (event.clientY-rect.top)*100/rect.height;

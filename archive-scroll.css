@@ -1,0 +1,104 @@
+/* Parchment treatments shared by the in-game archive and the research library. */
+:where(.archive-scroll, .research-scroll) {
+  --scroll-ink: #352719;
+  --scroll-muted: #685038;
+  --scroll-line: #91724870;
+  --scroll-gutter: clamp(16px, 4vw, 48px);
+  --scroll-paper: repeating-linear-gradient(12deg, #87633606 0 1px, transparent 1px 5px),
+    linear-gradient(90deg, #b9925a, #e9cca0 3%, #f4e1b8 12%, #f7e6bf 49%, #eed7ac 87%, #d3ad72 97%, #9e773e);
+  color: var(--scroll-ink);
+  background: var(--scroll-paper);
+  border-radius: 4px;
+}
+.scroll-heading, .research-heading { text-align: center; }
+.scroll-heading::after, .research-heading::after {
+  display: block;
+  width: min(72%, 340px);
+  height: 1px;
+  margin: 17px auto;
+  background: linear-gradient(90deg, transparent, #8b5e30, transparent);
+  content: "";
+}
+.scroll-rod {
+  display: block;
+  position: relative;
+  height: 17px;
+  margin-inline: calc(var(--scroll-gutter) * -1);
+  background: linear-gradient(#61452b 0%, #ad8650 23%, #dbb676 39%, #987049 65%, #4e341f 100%);
+  border: 1px solid #4e341f;
+  border-radius: 40% / 60%;
+  box-shadow: 0 3px 6px #522b234e;
+}
+.scroll-rod::before, .scroll-rod::after {
+  position: absolute;
+  inset-block: -2px;
+  width: 14px;
+  border: 1px solid #435544;
+  border-radius: 3px;
+  background: linear-gradient(#283e35, #607362, #1d3228);
+  content: "";
+}
+.scroll-rod::before { left: 0; }
+.scroll-rod::after { right: 0; }
+.modal-card.archive-scroll {
+  width: min(760px, 95vw);
+  padding: 8px var(--scroll-gutter) 12px;
+  border: 1px solid #a17d4d;
+  color: var(--scroll-ink);
+  background: var(--scroll-paper);
+  scrollbar-color: #987044 #ead1a5;
+}
+.archive-scroll :is(.modal-kicker, .modal-subtitle) { color: var(--scroll-muted); }
+.archive-scroll .dossier-card, .research-scroll #results article {
+  margin: 0;
+  padding: 16px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--scroll-line);
+  border-radius: 0;
+  background: transparent;
+}
+.archive-scroll .dossier-card :is(h3, p) { color: var(--scroll-ink); }
+.archive-scroll .dossier-card h3 { font-size: 20px; }
+.archive-scroll .source-links a { color: #264d3a; border-color: #6f674d; }
+.archive-scroll .dossier-proposal {
+  padding: 12px;
+  border-left: 3px solid #9c583f;
+  background: #fff4d961;
+}
+.archive-scroll .secondary-button { color: #283d32; border-color: #6f6f52; }
+.archive-scroll .secondary-button:disabled { color: #64533e; }
+.dossier-state { color: #7b4a35; font-size: 12px; font-weight: 700; }
+.archive-scroll .modal-actions { position: sticky; bottom: 0; padding: 10px 0; background: var(--scroll-paper); z-index: 1; }
+.archive-scroll .primary-button { color: #ffedc8; background: #314f43; border-color: #314f43; }
+
+body.research-page {
+  background: linear-gradient(#15241ed1, #171d19f7), url("assets/conference/signing.jpg") center top / cover fixed;
+  color: #f3e4c5;
+}
+.research-page > .research-heading { padding: 30px 20px 12px; background: none; }
+.research-page h1 { font: 600 clamp(28px, 5vw, 47px)/1.2 Georgia, "Noto Serif SC", SimSun, serif; }
+.research-page a:focus-visible, .archive-scroll :focus-visible, .dialogue-panel :focus-visible {
+  outline: 2px solid #976022;
+  outline-offset: 3px;
+}
+.research-scroll {
+  width: min(940px, calc(100% - 28px));
+  margin: 0 auto 40px;
+  padding: 4px var(--scroll-gutter) 12px;
+  box-shadow: 0 20px 60px #090d0bbd;
+}
+.research-scroll .notice { margin: 14px 0; background: #ffedc66e; border-color: #8a5140; }
+.research-scroll .stats { gap: 5px; }
+.research-scroll :is(.stat,#sources article) { border: 1px solid var(--scroll-line); background: #f9eccd5c; }
+.research-scroll .stat { padding: 8px 12px; }
+.research-scroll .toolbar { background: #f2dbaf; border-block: 1px solid var(--scroll-line); }
+.research-scroll .toolbar label { font-weight: 700; }
+.research-scroll #query { min-width: min(190px, 100%); }
+.research-scroll .locator, .research-scroll .kind { color: var(--scroll-muted); }
+.research-scroll #results h3 { font: bold 1.22rem/1.5 Georgia, "Noto Serif SC", SimSun, serif; }
+.research-scroll a { color: #214d3b; text-underline-offset: 3px; }
+.research-scroll #results details { padding-inline-start: 12px; border-inline-start: 2px solid #866031; }
+@media(max-width: 520px) {
+  .research-scroll .toolbar { position: static; }
+  .research-scroll .stats { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+}

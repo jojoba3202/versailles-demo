@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="styles.css?v=9" />
   <link rel="stylesheet" href="west-wing.css?v=2" />
   <link rel="stylesheet" href="conference.css" />
+  <link rel="stylesheet" href="knowledge-dialogue.css" />
+  <link rel="stylesheet" href="archive-scroll.css" />
+  <link rel="stylesheet" href="meeting.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -22,6 +25,7 @@
       <div class="day-strip" id="dayStrip" aria-label="会议日程"></div>
 
       <div class="top-actions">
+        <a class="icon-button kb-research-link" href="history.html" target="_blank" rel="noopener">研究档案（含剧透）</a>
         <button class="icon-button" id="selfTestBtn" type="button">页面自检</button>
         <button class="icon-button" id="musicBtn" type="button">配乐：开</button>
         <button class="ghost-button" id="saveBtn" type="button" disabled>存档</button>
@@ -104,8 +108,8 @@
             <div class="npc" data-npc="wilson" style="--x:86%;--y:21%;--npc-color:#3f536b" tabindex="0" role="button" aria-label="与威尔逊交谈">
               <span class="npc-avatar">WW</span><span class="npc-name">威尔逊</span><span class="npc-role">美国总统</span>
             </div>
-            <div class="npc" data-npc="orlando" style="--x:24%;--y:78%;--npc-color:#756340" tabindex="0" role="button" aria-label="与奥兰多交谈">
-              <span class="npc-avatar">VO</span><span class="npc-name">奥兰多</span><span class="npc-role">意大利总理</span>
+            <div class="npc" data-npc="orlando" style="--x:24%;--y:78%;--npc-color:#756340" tabindex="0" role="button" aria-label="与蒂托尼交谈">
+              <span class="npc-avatar">TT</span><span class="npc-name">蒂托尼</span><span class="npc-role">意大利外长</span>
             </div>
             <div class="npc" data-npc="koo" style="--x:86%;--y:52%;--npc-color:#704e63" tabindex="0" role="button" aria-label="与顾维钧交谈">
               <span class="npc-avatar">顾</span><span class="npc-name">顾维钧</span><span class="npc-role">中国代表</span>
@@ -213,7 +217,7 @@
         <div class="start-copy">
           <div class="eyebrow">五日外交沙盒</div>
           <h1>签字之前</h1>
-          <p class="start-lead">你是法国代表团的特别谈判员。五天之内，你要在会议桌、走廊、新闻厅和花园之间周旋，推动一份“能签下去”的条约。</p>
+          <p class="start-lead">你是法国代表团的特别谈判员。五天之内，你要在会议桌、走廊、新闻厅和花园之间周旋，推动一份“能签下去”的条约。本局为反事实演练，德国历史上已于6月23日接受签署条件。</p>
           <p class="start-quote">“条约可以签下，和平却未必留下。”</p>
           <button class="primary-button" id="startBtn" type="button">开始新会期 <span>→</span></button>
           <button class="secondary-button" id="resumeBtn" type="button" hidden>继续上次会期</button>
@@ -243,7 +247,7 @@
     <div class="modal-card" id="modalCard"></div>
   </div>
 
-  <aside class="dialogue-panel hidden" id="dialoguePanel" aria-live="polite">
+  <aside class="dialogue-panel hidden" id="dialoguePanel" role="dialog" aria-labelledby="meetingName">
     <button class="close-button" id="closeDialogue" type="button" aria-label="关闭对话">×</button>
     <div id="dialogueContent"></div>
   </aside>
@@ -252,7 +256,10 @@
 
   <script src="sandbox-data.js?v=2"></script>
   <script src="conference.js"></script>
-  <script src="game.js?v=11"></script>
+  <script src="knowledge/historical-kb.js"></script>
+  <script src="knowledge/dialogue-data.js"></script>
+  <script src="knowledge-dialogue.js?v=3"></script>
+  <script src="game.js?v=13"></script>
 </body>
 </html>
 
