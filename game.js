@@ -20,6 +20,7 @@ const STAT_SHORT = {
 const INITIAL_STATE = {
   started: false,
   dialogueLog: {},
+  meetings: [],
   day: 1,
   ap: 2,
   maxAp: 2,
@@ -123,8 +124,7 @@ Object.assign(NPCS, {
         outcome: '克莱孟梭在报纸上称赞你“没有忘记法国流过的血”。但英国代表团开始担心，这份条约会苛刻到无法执行。',
         effects: { security: 8, acceptance: -7, domestic: 9, allies: -4, legitimacy: -2 },
         promise: { type: 'public', text: '在公开场合支持对德强硬条款。' },
-        memory: '你在主会场站在了强硬路线一边。',
-        used: false
+        memory: '你在主会场站在了强硬路线一边。'
       },
       {
         id: 'clem-private',
@@ -135,8 +135,7 @@ Object.assign(NPCS, {
         outcome: '克莱孟梭没有立刻答应。他只是让秘书把一份未公开的备忘录放进抽屉，并说：“先别让记者知道。”',
         effects: { security: 5, acceptance: 7, domestic: -5, allies: 3, legitimacy: 2, exposure: 12 },
         promise: { type: 'private', text: '以萨尔安排换取莱茵兰安全保证。' },
-        memory: '你答应在萨尔问题上寻找折中。',
-        used: false
+        memory: '你答应在萨尔问题上寻找折中。'
       },
       {
         id: 'clem-intel',
@@ -146,8 +145,7 @@ Object.assign(NPCS, {
         quote: '“如果明天德国再次越过莱茵河，法国需要什么样的保证？”',
         outcome: '军方顾问承认，他们最怕的不是赔款，而是十年后的德国再次越过莱茵河。你得到了一条比任何报纸都更清晰的底线。',
         effects: { security: 2, allies: 1, exposure: -2 },
-        memory: '你了解了法国军方的底线：莱茵兰不能成为德国进攻的跳板。',
-        used: false
+        memory: '你了解了法国军方的底线：莱茵兰不能成为德国进攻的跳板。'
       }
     ]
   },
@@ -175,8 +173,7 @@ Object.assign(NPCS, {
         outcome: '劳合·乔治微笑着点头，但他的助手立刻提醒你：英国国会不喜欢无期限的承诺。',
         effects: { allies: 9, security: 4, acceptance: -3, domestic: 2, legitimacy: 2 },
         promise: { type: 'public', text: '支持英国提出的欧洲安全安排。' },
-        memory: '你在公开场合给了英国一个承诺。',
-        used: false
+        memory: '你在公开场合给了英国一个承诺。'
       },
       {
         id: 'lloyd-private',
@@ -187,8 +184,7 @@ Object.assign(NPCS, {
         outcome: '英国首相没有拒绝。他只说，任何交易都必须看起来像是“欧洲的共同选择”，而不是英法之间的小动作。',
         effects: { allies: 7, acceptance: 5, domestic: -4, legitimacy: 1, exposure: 11 },
         promise: { type: 'private', text: '以海军安排换取英国在赔款问题上的灵活。' },
-        memory: '你在走廊里和英国谈过海军与赔款的交换。',
-        used: false
+        memory: '你在走廊里和英国谈过海军与赔款的交换。'
       },
       {
         id: 'lloyd-intel',
@@ -198,8 +194,7 @@ Object.assign(NPCS, {
         quote: '“如果德国觉得自己被永久羞辱，这份条约还算和平吗？”',
         outcome: '劳合·乔治压低声音说：如果德国觉得自己被永久羞辱，这份条约只会制造下一场战争。',
         effects: { acceptance: 3, allies: 2, exposure: -1 },
-        memory: '你听到英国担心德国因条约过苛而复仇。',
-        used: false
+        memory: '你听到英国担心德国因条约过苛而复仇。'
       }
     ]
   },
@@ -227,8 +222,7 @@ Object.assign(NPCS, {
         outcome: '威尔逊显得振奋，但他的助手提醒你：美国参议院还没有被说服。你赢得的是巴黎的掌声，不一定是华盛顿的批准。',
         effects: { allies: 7, acceptance: 5, domestic: -3, legitimacy: 6 },
         promise: { type: 'public', text: '支持以国际联盟保障和平。' },
-        memory: '你在主会场支持了威尔逊的国际联盟构想。',
-        used: false
+        memory: '你在主会场支持了威尔逊的国际联盟构想。'
       },
       {
         id: 'wilson-private',
@@ -239,8 +233,7 @@ Object.assign(NPCS, {
         outcome: '威尔逊没有给出正式承诺，但同意让顾问起草一份“不公开的谅解备忘录”。你知道，这种东西最怕被报纸找到。',
         effects: { security: 3, acceptance: 3, allies: 3, legitimacy: 2, exposure: 9 },
         promise: { type: 'private', text: '请求美国提供解释性安全保证。' },
-        memory: '你私下要求美国为法国安全提供额外保证。',
-        used: false
+        memory: '你私下要求美国为法国安全提供额外保证。'
       },
       {
         id: 'wilson-intel',
@@ -250,8 +243,7 @@ Object.assign(NPCS, {
         quote: '“巴黎的签字，能换来华盛顿的批准吗？”',
         outcome: '威尔逊的脸色变了。他赢得巴黎，却未必能赢得参议院。你开始意识到，美国的承诺可能带着一个国内政治的定时器。',
         effects: { allies: 2, acceptance: 2, exposure: -1 },
-        memory: '你知道了美国国内批准条约的风险。',
-        used: false
+        memory: '你知道了美国国内批准条约的风险。'
       }
     ]
   },
@@ -279,8 +271,7 @@ Object.assign(NPCS, {
         outcome: '蒂托尼向你表示感谢。但法国报纸开始质问：为什么要在意大利的野心上浪费法国的筹码？',
         effects: { allies: 5, acceptance: -4, domestic: -2, legitimacy: -2 },
         promise: { type: 'public', text: '在领土问题上支持意大利。' },
-        memory: '你公开支持过意大利的领土要求。',
-        used: false
+        memory: '你公开支持过意大利的领土要求。'
       },
       {
         id: 'orlando-private',
@@ -291,8 +282,7 @@ Object.assign(NPCS, {
         outcome: '蒂托尼压低声音说：“只要不是公开的，一切都还可以谈。”门外传来皮鞋声。他等脚步走远才递出备忘录。',
         effects: { allies: 7, acceptance: 4, domestic: -3, legitimacy: -1, exposure: 11 },
         promise: { type: 'private', text: '以阜姆问题换取意大利在赔款上的支持。' },
-        memory: '你与意大利谈过阜姆与赔款的交换。',
-        used: false
+        memory: '你与意大利谈过阜姆与赔款的交换。'
       },
       {
         id: 'orlando-intel',
@@ -302,8 +292,7 @@ Object.assign(NPCS, {
         quote: '“新政府会如何处理尚未解决的领土争议？”',
         outcome: '蒂托尼解释他必须向罗马报告，无法在此刻独自确定新政府的全部立场。',
         effects: { allies: 2, security: 1, exposure: -1 },
-        memory: '你了解到意大利新政府存在授权约束。',
-        used: false
+        memory: '你了解到意大利新政府存在授权约束。'
       }
     ]
   }
@@ -334,8 +323,7 @@ Object.assign(NPCS, {
         outcome: '顾维钧郑重地向你点头。英国代表则把目光移开，像是在计算另一笔交易。你赢得了一个道义上的位置，也得罪了一些不想谈这个问题的人。',
         effects: { domestic: 2, allies: -3, legitimacy: 7, acceptance: 1 },
         promise: { type: 'public', text: '在山东问题上支持中国的主张。' },
-        memory: '你在公开场合支持过中国的山东主张。',
-        used: false
+        memory: '你在公开场合支持过中国的山东主张。'
       },
       {
         id: 'koo-private',
@@ -346,8 +334,7 @@ Object.assign(NPCS, {
         outcome: '顾维钧说，中国没有太多筹码，但会记住谁在关键时刻说过真话。这句话比一份备忘录更难从记忆里删掉。',
         effects: { legitimacy: 4, allies: 2, domestic: 3, exposure: 8 },
         promise: { type: 'private', text: '以支持山东主张换取中国代表团的合作。' },
-        memory: '你向中国代表团提出过一次互惠安排。',
-        used: false
+        memory: '你向中国代表团提出过一次互惠安排。'
       },
       {
         id: 'koo-intel',
@@ -357,8 +344,7 @@ Object.assign(NPCS, {
         quote: '“如果山东被交给日本，中国还能相信这个新秩序吗？”',
         outcome: '你意识到，山东不只是一块领土，而是中国对国际秩序是否公正的试金石。这个判断会影响你之后如何谈“合法性”。',
         effects: { legitimacy: 2, domestic: 1, exposure: -2 },
-        memory: '你听过中国代表团对山东问题的说明。',
-        used: false
+        memory: '你听过中国代表团对山东问题的说明。'
       }
     ]
   },
@@ -386,8 +372,7 @@ Object.assign(NPCS, {
         outcome: '第二天的头版把你写成“凡尔赛的守卫者”。但德国代表团也看到了这篇报道，并且开始怀疑你之前的私下试探是否可信。',
         effects: { domestic: 7, acceptance: -3, legitimacy: -1, exposure: 3 },
         promise: { type: 'public', text: '向媒体释放法国不会软弱的信号。' },
-        memory: '你在记者面前强调过法国不会退让。',
-        used: false
+        memory: '你在记者面前强调过法国不会退让。'
       },
       {
         id: 'journalist-private',
@@ -398,8 +383,7 @@ Object.assign(NPCS, {
         outcome: '埃莉诺收下纸条，眼睛里闪着光。你知道这笔交易迟早要还，只是不知道会以什么形式回来。',
         effects: { domestic: 4, legitimacy: 4, exposure: 12 },
         promise: { type: 'private', text: '向记者提供一份非公开的会议消息。' },
-        memory: '你给过记者一份不该出现在报纸上的消息。',
-        used: false
+        memory: '你给过记者一份不该出现在报纸上的消息。'
       },
       {
         id: 'journalist-intel',
@@ -409,8 +393,7 @@ Object.assign(NPCS, {
         quote: '“今天最值得写的故事，不是条约，而是谁在条约之外做了什么。”',
         outcome: '她说，走廊里有人提到一份“没有法国签字的德国备忘录”。你意识到，秘密已经开始自己走路了。',
         effects: { exposure: -3, legitimacy: 1 },
-        memory: '你从记者那里换到了一些走廊传闻。',
-        used: false
+        memory: '你从记者那里换到了一些走廊传闻。'
       }
     ]
   },
@@ -438,8 +421,7 @@ Object.assign(NPCS, {
         outcome: '德国密使说，德国可以接受赔款，但不能接受被当成没有尊严的战败国。你听到了一条可能的缝隙，也知道自己刚刚走进了一个巨大的风险。',
         effects: { acceptance: 10, security: -4, domestic: -5, legitimacy: -2, exposure: 15 },
         promise: { type: 'private', text: '与德国密使进行过一次非正式接触。' },
-        memory: '你在花园里见过德国密使。',
-        used: false
+        memory: '你在花园里见过德国密使。'
       },
       {
         id: 'german-memo',
@@ -450,8 +432,7 @@ Object.assign(NPCS, {
         outcome: '你没有留下名字，但对方知道这份备忘录来自法国代表团。中立国代表答应转交，同时建议你“最好祈祷没有人复印它”。',
         effects: { acceptance: 7, allies: 1, domestic: -3, legitimacy: 1, exposure: 9 },
         promise: { type: 'private', text: '通过中立国向德国转交了一份非正式备忘录。' },
-        memory: '你试图用非正式渠道给德国留一个台阶。',
-        used: false
+        memory: '你试图用非正式渠道给德国留一个台阶。'
       },
       {
         id: 'german-refuse',
@@ -461,8 +442,7 @@ Object.assign(NPCS, {
         quote: '“告诉施密特先生，法国只和能被记录的人谈。”',
         outcome: '你把门关上。走廊里只剩下钟声，以及一种说不清的机会成本。至少，今晚不会有新的秘密被写进档案。',
         effects: { domestic: 4, allies: 2, security: 1, acceptance: -2, exposure: -2 },
-        memory: '你拒绝与德国密使直接接触。',
-        used: false
+        memory: '你拒绝与德国密使直接接触。'
       }
     ]
   }
@@ -494,8 +474,7 @@ Object.assign(NPCS, {
         outcome: '福煦第一次露出满意的表情。英国代表却提醒你：一个永远驻军的莱茵兰，德国不可能真心接受。',
         effects: { security: 9, acceptance: -8, domestic: 8, allies: -4, legitimacy: -2 },
         promise: { type: 'public', text: '支持在莱茵兰维持长期军事存在。' },
-        memory: '你在莱茵兰问题上公开站在了军方一边。',
-        used: false
+        memory: '你在莱茵兰问题上公开站在了军方一边。'
       },
       {
         id: 'foch-private',
@@ -506,8 +485,7 @@ Object.assign(NPCS, {
         outcome: '福煦沉默了很久，最后只说：“不要把希望写得太满。”他没有拒绝，这已经是少见的让步。',
         effects: { security: 4, acceptance: 5, domestic: -4, allies: 2, exposure: 8 },
         promise: { type: 'private', text: '研究国际监督下的莱茵兰撤军时间表。' },
-        memory: '你私下要求福煦考虑一个有条件的撤军安排。',
-        used: false
+        memory: '你私下要求福煦考虑一个有条件的撤军安排。'
       },
       {
         id: 'foch-intel',
@@ -517,8 +495,7 @@ Object.assign(NPCS, {
         quote: '“如果德国签了字，您相信它会履行哪一条？”',
         outcome: '福煦的回答很直接：德国会履行它无力反抗的条款，不会履行它认为羞辱自己的条款。你得到了一条冷酷但有用的判断。',
         effects: { security: 2, acceptance: 1, allies: 1, exposure: -1 },
-        memory: '你听过福煦对德国履约意愿的判断。',
-        used: false
+        memory: '你听过福煦对德国履约意愿的判断。'
       }
     ]
   },
@@ -546,8 +523,7 @@ Object.assign(NPCS, {
         outcome: '记者们立刻记下这句话。格雷没有反驳，但他的表情告诉你：在华盛顿，公开呼吁有时会制造更大的抵抗。',
         effects: { allies: 7, acceptance: 3, legitimacy: 5, domestic: -2 },
         promise: { type: 'public', text: '公开呼吁美国承担国际联盟义务。' },
-        memory: '你公开要求美国承担国际联盟责任。',
-        used: false
+        memory: '你公开要求美国承担国际联盟责任。'
       },
       {
         id: 'gray-private',
@@ -558,8 +534,7 @@ Object.assign(NPCS, {
         outcome: '格雷接过备忘录，说他会让“合适的人”看到它。你无法确定这句话意味着支持，还是意味着它会被锁进某个抽屉。',
         effects: { security: 3, acceptance: 2, allies: 4, exposure: 10 },
         promise: { type: 'private', text: '向美国参议院方面递交一份安全备忘录。' },
-        memory: '你向格雷递交过一份不公开的安全备忘录。',
-        used: false
+        memory: '你向格雷递交过一份不公开的安全备忘录。'
       },
       {
         id: 'gray-intel',
@@ -569,8 +544,7 @@ Object.assign(NPCS, {
         quote: '“参议院会接受一个自动把美国卷入欧洲战争的联盟吗？”',
         outcome: '格雷的回答很谨慎：批准不是不可能，但不能让它看起来像美国把战争决定权交给了日内瓦。你开始理解威尔逊的沉默。',
         effects: { allies: 2, legitimacy: 2, exposure: -1 },
-        memory: '你了解了美国参议院对集体安全条款的疑虑。',
-        used: false
+        memory: '你了解了美国参议院对集体安全条款的疑虑。'
       }
     ]
   },
@@ -598,8 +572,7 @@ Object.assign(NPCS, {
         outcome: '秘书长同意把表决列入最后议程。会议重新回到主会场，所有人的私下游说都被压缩成一张公开的票。',
         effects: { legitimacy: 5, allies: 2, domestic: 1, acceptance: 3 },
         promise: { type: 'public', text: '推动最后一轮公开表决。' },
-        memory: '你要求会议进入最后的公开表决。',
-        used: false
+        memory: '你要求会议进入最后的公开表决。'
       },
       {
         id: 'secretary-private',
@@ -610,8 +583,7 @@ Object.assign(NPCS, {
         outcome: '秘书长看了看钟，说程序可以晚，但历史不会。他同意把签字时间向后推一段，同时提醒你不要把这当成胜利。',
         effects: { security: 2, acceptance: 4, domestic: -2, exposure: 6 },
         promise: { type: 'private', text: '请求秘书长延后最后签字程序。' },
-        memory: '你私下请求延后签字，为最后谈判争取时间。',
-        used: false
+        memory: '你私下请求延后签字，为最后谈判争取时间。'
       },
       {
         id: 'secretary-intel',
@@ -621,8 +593,7 @@ Object.assign(NPCS, {
         quote: '“今天最危险的不是反对条款的人，而是已经不想再谈的人。”',
         outcome: '秘书长低声说出两个代表团的名字。你意识到，条约最后能不能签，可能不取决于最响亮的反对者，而取决于那些准备安静离开的人。',
         effects: { exposure: -2, allies: 1, acceptance: 1 },
-        memory: '你知道哪些代表团正在考虑离席。',
-        used: false
+        memory: '你知道哪些代表团正在考虑离席。'
       }
     ]
   }
@@ -694,13 +665,17 @@ function isNpcVisible(npc) {
   return state.day >= npc.unlockDay;
 }
 
-function availableOptions(npc) {
-  if (npc.resolved) return [];
-  return npc.options.filter((option) => !option.used);
+function hasMetToday(npcId, day = state.day) {
+  return state.meetings.some((meeting) => meeting.npcId === npcId && meeting.day === day);
 }
 
-function anyOptionUsed(npc) {
-  return Boolean(npc.resolved);
+function availableOptions(npc) {
+  return hasMetToday(npc.id) ? [] : npc.options;
+}
+
+function lastMeetingOption(npc) {
+  const record = state.meetings.findLast((meeting) => meeting.npcId === npc.id);
+  return npc.options.find((option) => option.id === record?.optionId);
 }
 
 function playSound(kind = 'click') {
@@ -857,8 +832,9 @@ function renderNpcVisibility() {
     const visible = isNpcVisible(npc) && state.started && state.phase !== 'ending';
     element.hidden = !visible;
     element.classList.toggle('visible', visible);
-    element.classList.toggle('visited', anyOptionUsed(npc));
-    element.setAttribute('aria-disabled', String(Boolean(npc.resolved)));
+    const metToday = hasMetToday(npc.id);
+    element.classList.toggle('visited', metToday);
+    element.setAttribute('aria-disabled', String(metToday));
   });
 }
 
@@ -890,7 +866,7 @@ function renderAll() {
     '决定你要在签字桌前留下什么'
   ];
   dom.objectiveText.textContent = objectives[state.day - 1];
-  const availableNpcCount = Object.values(NPCS).filter((npc) => isNpcVisible(npc) && !npc.resolved).length;
+  const availableNpcCount = Object.values(NPCS).filter((npc) => isNpcVisible(npc) && !hasMetToday(npc.id)).length;
   dom.availableCount.textContent = availableNpcCount > 0 ? `今日可会谈 ${availableNpcCount} 人` : '今日已无可会谈角色，请结束这一天';
   dom.availableCount.closest('.availability-line').classList.toggle('danger', availableNpcCount === 0);
   const canEnd = state.started && state.phase === 'morning';
@@ -917,15 +893,8 @@ function canExplore() {
 function movePlayerTo(x, y, room, onArrival) {
   if (movementFrame !== null) return;
   stopFreeWalk();
-  const origin = state.currentRoom;
-  const current = [state.player.x, state.player.y];
-  const destination = [x, y];
-  const mid = ROOM_POSITIONS.corridor.y;
-  const fromDoor = origin === 'corridor' ? current[0] : ROOM_POSITIONS[origin].x;
-  const toDoor = room === 'corridor' ? x : ROOM_POSITIONS[room].x;
-  const bothInHall = origin === 'corridor' && room === 'corridor';
-  const route = origin === room && !bothInHall ? [current, destination]
-    : [current, [fromDoor, current[1]], [fromDoor, mid], [toDoor, mid], [toDoor, y], destination];
+  const destination = safeRoomPoint(x, y, room);
+  const route = walkingRoute(destination, room);
   const segments = route.slice(1).map((point, index) => {
     const start = route[index];
     return { start, point, length: Math.hypot(point[0] - start[0], point[1] - start[1]) };
@@ -933,16 +902,10 @@ function movePlayerTo(x, y, room, onArrival) {
   const total = segments.reduce((sum, segment) => sum + segment.length, 0);
   function arrive() {
     cancelWalk();
-    state.player = { x, y };
+    state.player = destination;
     state.currentRoom = room;
     renderPlayer();
-    const viewport = $('#mapViewport');
-    const targetLeft = $('#map').offsetWidth * x / 100;
-    const targetTop = $('#map').offsetHeight * y / 100;
-    if (targetLeft < viewport.scrollLeft + 20 || targetLeft > viewport.scrollLeft + viewport.clientWidth - 20)
-      viewport.scrollLeft = targetLeft - viewport.clientWidth / 2;
-    if (targetTop < viewport.scrollTop + 50 || targetTop > viewport.scrollTop + viewport.clientHeight - 20)
-      viewport.scrollTop = targetTop - viewport.clientHeight / 2;
+    followPlayer();
     renderSandbox();
     setMapNote(`已抵达${ROOM_POSITIONS[room].label}`);
     checkpoint();
@@ -970,11 +933,20 @@ function movePlayerTo(x, y, room, onArrival) {
       return false;
     }) || segments.at(-1);
     const progress = distance / segment.length;
-    state.player = {
+    const next = {
       x: segment.start[0] + (segment.point[0] - segment.start[0]) * progress,
       y: segment.start[1] + (segment.point[1] - segment.start[1]) * progress
     };
+    if (!canStand(next.x, next.y)) {
+      cancelWalk();
+      renderSandbox();
+      checkpoint();
+      return;
+    }
+    state.player = next;
+    state.currentRoom = walkRegion(next.x, next.y) || state.currentRoom;
     renderPlayer();
+    followPlayer();
     movementFrame = requestAnimationFrame(step);
   }
   movementFrame = requestAnimationFrame(step);
@@ -1086,7 +1058,8 @@ function sandboxKeydown(event) {
   const key = event.key.toLowerCase();
   if (key === 'e' && !event.repeat) {
     event.preventDefault();
-    collectAtStation();
+    if (staffNearby()) speakWithHallStaff();
+    else collectAtStation();
     return;
   }
   beginFreeStep(event, key);
@@ -1122,7 +1095,7 @@ function showDayBriefing() {
       <ul class="modal-list">
         <li>上午与下午各有一次会面机会。你只能在有限的人之间做选择。</li>
         <li>公开表态会被记录，私下交易会提高暴露风险。</li>
-        <li>每个角色的会谈只能选择一次，选择后立即锁定；也可以提前结束这一天。</li>
+        <li>同一代表每天可正式会谈一次，次日可以继续。议题随会期开放。</li>
         <li>${day.counsel}</li>
       </ul>
     </div>
@@ -1144,11 +1117,6 @@ function startGame() {
   state = clone(INITIAL_STATE);
   state.started = true;
   state.soundOn = dom.soundBtn.dataset.sound !== 'off';
-  Object.values(NPCS).forEach((npc) => {
-    npc.memory = npc.initialMemory;
-    npc.resolved = false;
-    npc.options.forEach((option) => { option.used = false; });
-  });
   dom.startOverlay.classList.add('hidden');
   hideModal();
   closeDialoguePanel();
@@ -1184,11 +1152,6 @@ function resetGame() {
   const soundOn = state.soundOn;
   state = clone(INITIAL_STATE);
   state.soundOn = soundOn;
-  Object.values(NPCS).forEach((npc) => {
-    npc.memory = npc.initialMemory;
-    npc.resolved = false;
-    npc.options.forEach((option) => { option.used = false; });
-  });
   hideModal();
   closeDialoguePanel();
   dom.startOverlay.classList.remove('hidden');
@@ -1249,8 +1212,8 @@ function tagLabel(tag) {
 function openDialogue(npcId) {
   const npc = NPCS[npcId];
   if (!npc || !isNpcVisible(npc)) return;
-  if (npc.resolved) {
-    showToast('这场会谈已经结束。一次场景只能做出一次选择。');
+  if (hasMetToday(npcId)) {
+    showToast('今天已与这位代表正式会谈，可以在下一日继续。');
     return;
   }
   if (state.ap <= 0) {
@@ -1264,7 +1227,7 @@ function openDialogue(npcId) {
   }
 
   state.currentNpc = npcId;
-  const memory = npc.memory || npc.initialMemory;
+  const memory = lastMeetingOption(npc)?.memory || npc.memory;
   dom.dialogueContent.innerHTML = `
     ${meetingHeader(npc, '会谈中', memory)}
     <div class="dialogue-body">
@@ -1334,18 +1297,16 @@ function reactionNews(npc, option) {
 
 function chooseOption(npcId, optionId) {
   const npc = NPCS[npcId];
-  const option = npc.options.find((item) => item.id === optionId);
-  if (!option || option.used || npc.resolved) return;
+  const option = npc?.options.find((item) => item.id === optionId);
+  if (!option || state.currentNpc !== npcId || hasMetToday(npcId)) return;
   if (state.ap <= 0) {
     showToast('今天的会面已经用完。');
     return;
   }
 
-  option.used = true;
-  npc.resolved = true;
+  state.meetings.push({ day: state.day, npcId, optionId });
   state.ap -= 1;
   const changes = applyEffects(option.effects);
-  npc.memory = option.memory;
   addPromise(option, npc);
   state.lastNews = reactionNews(npc, option);
   renderAll();
@@ -1371,7 +1332,7 @@ function chooseOption(npcId, optionId) {
         <div class="delta-row">${changes.map((change) => deltaChip(change, true)).join('')}</div>
         ${promiseHtml}
         ${meetingRecordHtml(npcId)}
-        <div class="memory-strip"><b>场景锁定：</b>本场会谈只能做出一次选择，其余选项已经关闭。</div>
+        <div class="memory-strip">今日会谈已记录，下一日可继续与这位代表磋商。</div>
         <div class="modal-actions">
           <button class="primary-button" id="finishMeetingBtn" type="button">${state.ap > 0 ? '结束会面' : '结束会面并进入晚间简报'} <span>→</span></button>
         </div>
@@ -1396,11 +1357,8 @@ function latestPrivatePromise() {
 
 function endDay() {
   if (state.phase === 'ending' || state.phase === 'treaty') return;
-  if (movementFrame !== null) {
-    cancelWalk();
-    const { x, y } = ROOM_POSITIONS[state.currentRoom];
-    state.player = { x, y };
-  }
+  stopFreeWalk();
+  if (movementFrame !== null) cancelWalk();
   closeDialoguePanel();
   state.ap = 0;
   state.phase = 'evening';
@@ -1679,8 +1637,8 @@ function attachNpcHandlers() {
       if (!canExplore() || movementFrame !== null) return;
       const npc = NPCS[element.dataset.npc];
       if (!npc || !isNpcVisible(npc)) return;
-      if (npc.resolved) {
-        showToast('这场会谈已经结束。一次场景只能做出一次选择。');
+      if (hasMetToday(npc.id)) {
+        showToast('今天已与这位代表正式会谈，可以在下一日继续。');
         return;
       }
       if (state.ap <= 0) {
@@ -1746,7 +1704,7 @@ function requestEndDay() {
     <div class="modal-kicker">结束这一天</div>
     <h2>要提前离开会场吗？</h2>
     <div class="modal-body">
-      今天还剩 <b>${state.ap}</b> 次会面。未使用的机会不会保留到明天。每个角色的会谈一旦做出选择，就会永久锁定。
+      今天还剩 <b>${state.ap}</b> 次会面。明日会面次数刷新，已谈过的代表也可再次会谈。
       <ul class="modal-list">
         <li>确认后会立即进入晚间简报。</li>
         <li>如果机密暴露过高，今晚仍可能发生泄密事件。</li>
@@ -1791,7 +1749,7 @@ function runSelfTest() {
   let optionsValid = true;
   let optionsCount = 0;
   Object.values(NPCS).forEach((npc) => {
-    optionsValid = optionsValid && Array.isArray(npc.options) && npc.options.length > 0 && typeof npc.resolved === 'boolean';
+    optionsValid = optionsValid && Array.isArray(npc.options) && npc.options.length > 0;
     npc.options.forEach((option) => {
       optionsCount += 1;
       optionIds.push(option.id);
@@ -1801,11 +1759,12 @@ function runSelfTest() {
   add('角色数据与选项数据', optionsValid && new Set(optionIds).size === optionIds.length, `${Object.keys(NPCS).length} 个角色 / ${optionsCount} 个选项`);
 
   const sampleNpc = NPCS.clemenceau;
-  const previousResolved = sampleNpc.resolved;
-  sampleNpc.resolved = true;
-  const lockWorks = availableOptions(sampleNpc).length === 0;
-  sampleNpc.resolved = previousResolved;
-  add('单场景选择锁定', lockWorks, lockWorks ? '已锁定角色无法再次选择' : '锁定逻辑未生效');
+  const sampleDay = state.day + 1;
+  state.meetings.push({ day: sampleDay, npcId: sampleNpc.id, optionId: sampleNpc.options[0].id });
+  const lockWorks = hasMetToday(sampleNpc.id, sampleDay);
+  const opensNextDay = !hasMetToday(sampleNpc.id, sampleDay + 1);
+  state.meetings.pop();
+  add('当日会谈锁定', lockWorks, '正式选择只锁定当日同一代表');
 
   const statsValid = Object.values(state.stats).every((value) => Number.isFinite(value) && value >= 0 && value <= 100);
   const exposureValid = Number.isFinite(state.exposure) && state.exposure >= 0 && state.exposure <= 100;
@@ -1814,8 +1773,7 @@ function runSelfTest() {
   const news = computeNews();
   add('新闻与舆论反馈', Boolean(news.source && news.headline && news.deck), news.headline);
 
-  const lockedNpcWithNoOptions = NPCS.clemenceau.resolved || availableOptions(NPCS.clemenceau).length >= 0;
-  add('无矛盾承诺规则', lockedNpcWithNoOptions, '同一角色只保留一条最终选择');
+  add('次日会谈恢复', opensNextDay, '次日可继续与同一代表磋商');
 
   const passed = results.filter((result) => result.pass).length;
   const allPassed = passed === results.length;
@@ -1869,11 +1827,6 @@ function setupMapView() {
 }
 
 function init() {
-  Object.values(NPCS).forEach((npc) => {
-    npc.initialMemory = npc.memory;
-    npc.resolved = false;
-  });
-
   dom.soundBtn.dataset.sound = 'on';
   ['startBtn', 'startSelfTestBtn', 'restartBtn', 'soundBtn', 'selfTestBtn', 'endDayBtn'].forEach((key) => { dom[key].dataset.bound = 'true'; });
   dom.startBtn.addEventListener('click', () => {
