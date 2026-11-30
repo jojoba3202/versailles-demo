@@ -18,8 +18,7 @@ const SAVE_KEY = 'versailles1919.conference.v2';
 function checkpoint() {
   if (!state.started || movementFrame !== null) return false;
   try {
-    const chosen = Object.values(NPCS).flatMap(npc => npc.options.filter(o => o.used).map(o => o.id));
-    localStorage.setItem(SAVE_KEY, JSON.stringify({version: 2, state, chosen}));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 3, state }));
     return true;
   } catch { return false; }
 }
@@ -28,13 +27,31 @@ function readSave() {
   try {
     const entry = JSON.parse(localStorage.getItem(SAVE_KEY));
     const s = entry?.state;
-    if (entry?.version !== 2 || !s?.started || !Array.isArray(entry.chosen) ||
+    const recognized = entry?.version === 2 && Array.isArray(entry.chosen) ||
+      entry?.version === 3 && Array.isArray(s?.meetings);
+    if (!recognized || !s?.started ||
       !Number.isInteger(s.day) || s.day < 1 || s.day > 5 || !['morning','evening','treaty','ending'].includes(s.phase) ||
       !ROOM_POSITIONS[s.currentRoom] || !Number.isFinite(s.player?.x) || !Number.isFinite(s.player?.y) ||
       !Object.keys(STAT_LABELS).every(k => Number.isFinite(s.stats?.[k])) ||
       !['promises','evidence','briefings','signatureDeltas'].every(k => Array.isArray(s[k]))) return null;
     return entry;
   } catch { return null; }
+}
+
+function migrateLegacyMeetings(entry) {
+  const saved = entry.state;
+  // Older saves kept the selected option, without a date for purely informational choices.
+  const fallbackDay = saved.phase === 'morning' && saved.ap === saved.maxAp
+    ? saved.day - 1 : saved.day;
+  const meetings = [];
+  for (const npc of Object.values(NPCS)) {
+    const option = npc.options.find(choice => entry.chosen.includes(choice.id));
+    if (!option) continue;
+    const promise = saved.promises.find(item => item.npc === npc.short && item.text === option.promise?.text);
+    const day = clamp(promise?.day ?? fallbackDay, npc.unlockDay, saved.day);
+    meetings.push({ day, npcId: npc.id, optionId: option.id });
+  }
+  return meetings;
 }
 
 function updateResumeButton() {
@@ -48,12 +65,11 @@ function resumeGame() {
   const entry = readSave();
   if (!entry) { updateResumeButton(); showToast('本机暂时没有可读取的存档'); return; }
   state = Object.assign(clone(INITIAL_STATE), entry.state, { currentNpc: null });
-  Object.values(NPCS).forEach(npc => {
-    npc.options.forEach(o => { o.used = entry.chosen.includes(o.id); });
-    const choice = npc.options.find(o => o.used);
-    npc.resolved = Boolean(choice);
-    npc.memory = choice?.memory || npc.initialMemory;
-  });
+  if (entry.version === 2) state.meetings = migrateLegacyMeetings(entry);
+  if (!canStand(state.player.x, state.player.y)) {
+    state.player = safeRoomPoint(state.player.x, state.player.y, state.currentRoom);
+  }
+  state.currentRoom = walkRegion(state.player.x, state.player.y) || state.currentRoom;
   dom.startOverlay.classList.add('hidden');
   dom.soundBtn.dataset.sound = state.soundOn ? 'on' : 'off';
   dom.soundBtn.textContent = state.soundOn ? '音效：开' : '音效：关';
@@ -97,14 +113,6 @@ function mountResolutionEditor() {
   refresh(); saveDraft();
 }
 
-function walkRegion(x, y) {
-  for (const [id, [left, top, w, h]] of Object.entries(FLOOR_PLAN)) {
-    if (x >= left && x <= left+w && y >= top && y <= top+h) return id;
-    if (id !== 'corridor' && Math.abs(x-left-w/2) <= 1.5 &&
-      (top < 45 ? y >= top+h && y <= 45 : y >= 57 && y <= top)) return 'corridor';
-  }
-  return null;
-}
 function followPlayer() {
   const v = $('#mapViewport');
   const x = dom.map.offsetWidth * state.player.x / 100, y = dom.map.offsetHeight * state.player.y / 100;
@@ -138,8 +146,8 @@ function beginFreeStep(event, key) {
     const p = state.player;
     const x = p.x + dx * dist * 100 / dom.map.offsetWidth;
     const y = p.y + dy * dist * 100 / dom.map.offsetHeight;
-    if (walkRegion(x,p.y)) p.x = x;
-    if (walkRegion(p.x,y)) p.y = y;
+    if (canStand(x, p.y)) p.x = x;
+    if (canStand(p.x, y)) p.y = y;
     const id = walkRegion(p.x,p.y);
     if (id && id !== state.currentRoom) { state.currentRoom = id; renderSandbox(); }
     renderPlayer(); followPlayer();
@@ -179,23 +187,26 @@ function syncMusic() {
   } catch { $('#musicBtn').textContent = '配乐不可用'; }
 }
 
+function delegateArtId(npcId) {
+  // Tittoni keeps Orlando's original NPC ID for saved games and dialogue choices.
+  return npcId === 'orlando' ? 'tittoni' : npcId;
+}
+
 function setupConference() {
-  const paths = [];
   $$('.room').forEach(el => {
     const id = el.dataset.room;
     const [x,y,w,h,label] = FLOOR_PLAN[id];
     Object.assign(el.style, {left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
     el.querySelector('b').textContent = label;
     el.setAttribute('aria-label','前往'+label);
-    if (id !== 'corridor') {
-      el.dataset.door = y < 45 ? 'south' : 'north';
-      paths.push('M '+(x+w/2)+' '+(y < 45 ? y+h : 57)+' V '+(y < 45 ? 45 : y));
-    }
   });
-  $('.map-connectors path').setAttribute('d', paths.join(' '));
-  $$('.npc').forEach(el => el.style.setProperty('--figure','url("assets/conference/'+(el.dataset.npc==='orlando'?'italian-delegate':el.dataset.npc)+'.png")'));
+  setupHall();
+  $$('.npc').forEach(el => {
+    const artId = delegateArtId(el.dataset.npc);
+    el.style.setProperty('--figure', `url("assets/conference/${artId}.png")`);
+  });
   dom.map.addEventListener('click', event => {
-    if (event.target.closest('.room,.npc') || !canExplore() || movementFrame !== null) return;
+    if (event.target.closest('.room,.npc,#hallUsher') || !canExplore() || movementFrame !== null) return;
     const rect = dom.map.getBoundingClientRect(), x = (event.clientX-rect.left)*100/rect.width, y = (event.clientY-rect.top)*100/rect.height;
     if (walkRegion(x,y) === 'corridor') movePlayerTo(x,y,'corridor');
   });
