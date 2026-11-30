@@ -1,0 +1,31 @@
+{
+  "uploaded_pdf_count": 243,
+  "sha256_matches": 243,
+  "strict_pdf_valid": 242,
+  "quarantined_catalogs": 1,
+  "byte_duplicate_count": 0,
+  "exact_normalized_text_duplicate_groups": 0,
+  "all_pdf_pages": 4234,
+  "native_text_pages_non_sparse": 3758,
+  "sparse_or_blank_pages": 476,
+  "clemenceau_sparse_pages": 389,
+  "evidence_chunks": 7706,
+  "keyword_candidate_chunks": 7359,
+  "source_checked_fact_candidates": 27,
+  "human_approved_facts": 0,
+  "runtime_approved_facts": 0,
+  "included_original_pdfs": 44,
+  "source_classes": {
+    "primary_candidate": 215,
+    "catalog": 2,
+    "press_candidate": 21,
+    "retrospective": 4,
+    "modern_or_mixed": 1
+  },
+  "notes": [
+    "No new V3.1 archive present in upload.",
+    "Page text layer extraction only, OCR deferred; sparse pages may be blank.",
+    "Treaty FRUS_13_comp3 includes later editorial history; full page/chunk cannot be exposed to runtime NPC.",
+    "No externally sourced additions; text derived from uploaded archive."
+  ]
+}
