@@ -11,8 +11,81 @@
   <link rel="stylesheet" href="knowledge-dialogue.css" />
   <link rel="stylesheet" href="archive-scroll.css" />
   <link rel="stylesheet" href="meeting.css?v=3" />
+  <link rel="stylesheet" href="intro.css?v=4" />
 </head>
 <body>
+  <section class="intro" id="gameIntro" aria-labelledby="introTitle" hidden>
+    <div class="intro-book">
+      <div class="intro-page">
+        <div class="intro-cover">
+          <div class="intro-scene" aria-hidden="true">
+            <div class="intro-sunbeams"><span></span><span></span><span></span></div>
+          </div>
+          <header class="intro-heading">
+            <img class="intro-palace" src="assets/intro/palace-mark.svg" width="304" height="64" alt="" />
+            <div class="intro-title-frame">
+              <h1 id="introTitle">签字之前</h1>
+            </div>
+            <p class="intro-subtitle" lang="en">Versailles, 1919</p>
+            <div class="intro-rule" aria-hidden="true">⚜︎</div>
+            <p class="intro-tagline">在签字之前，一切仍可改变。</p>
+          </header>
+          <div class="intro-controls">
+            <button class="intro-plaque intro-start" id="introStart" type="button">
+              <span class="intro-plaque-face" aria-hidden="true"></span>
+              <span class="intro-plaque-flourish" aria-hidden="true">⚜︎</span>
+              <span class="intro-plaque-flourish" aria-hidden="true">⚜︎</span>
+              <span class="intro-start-label"><span aria-hidden="true">⚜︎</span>开始<span aria-hidden="true">⚜︎</span></span>
+            </button>
+            <nav class="intro-menu" aria-label="启动菜单">
+              <button class="intro-plaque" id="introResume" type="button" aria-describedby="introSaveStatus" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C9 3 5 3 2 5v15c3-2 7-2 10 0 3-2 7-2 10 0V5c-3-2-7-2-10 0Zm0 0v15"/></svg>
+                继续游戏
+              </button>
+              <button class="intro-plaque" id="introSettings" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.7 2.7-2.5 1.5L4.2 6.4l-2 3.4 1.9 2.1v.2l-1.9 2.1 2 3.4 2.6-.8 2.5 1.5.7 2.7h4l.7-2.7 2.5-1.5 2.6.8 2-3.4-1.9-2.1v-.2l1.9-2.1-2-3.4-2.6.8-2.5-1.5L14 3Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+                设置
+              </button>
+              <button class="intro-plaque" id="introCredits" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.1"/><path d="M6 21v-2.5a6 6 0 0 1 12 0V21ZM4.7 5.4a2.5 2.5 0 0 0 0 5M19.3 5.4a2.5 2.5 0 0 1 0 5M4.8 13A4.5 4.5 0 0 0 2 17.2V20m17.2-7a4.5 4.5 0 0 1 2.8 4.2V20"/></svg>
+                制作名单
+              </button>
+            </nav>
+            <div class="intro-rule intro-menu-rule" aria-hidden="true">⚜︎</div>
+            <p class="intro-save-status" id="introSaveStatus" hidden>本机暂无可读取的存档</p>
+          </div>
+          <button class="intro-music" id="introMusicToggle" type="button">
+            <span class="intro-music-icon" aria-hidden="true">♫</span>
+            <span id="introMusicLabel">播放配乐</span>
+          </button>
+        </div>
+        <div class="intro-paper" aria-hidden="true"></div>
+      </div>
+    </div>
+    <audio id="introMusic" src="assets/intro/satie-gymnopedie-1.mp3" preload="none" loop></audio>
+    <dialog class="intro-dialog" id="introSettingsDialog" aria-labelledby="introSettingsTitle">
+      <h2 id="introSettingsTitle">开场设置</h2>
+      <label class="intro-setting"><input id="introMute" type="checkbox" /> 静音</label>
+      <label class="intro-setting intro-volume" for="introVolume">
+        <span>开场音量</span><output id="introVolumeValue" for="introVolume"></output>
+        <input id="introVolume" type="range" min="0" max="100" step="5" />
+      </label>
+      <label class="intro-setting"><input id="introReduceMotion" type="checkbox" /> 减少开场动态效果</label>
+      <form method="dialog"><button type="submit">返回</button></form>
+    </dialog>
+    <dialog class="intro-dialog" id="introCreditsDialog" aria-labelledby="introCreditsTitle">
+      <h2 id="introCreditsTitle">制作名单</h2>
+      <dl>
+        <dt>游戏项目</dt><dd>《签字之前 · 凡尔赛 1919》</dd>
+        <dt>封面插画</dt><dd>OpenAI ImageGen · 1919 年凡尔赛镜厅的艺术想象</dd>
+        <dt>开场音效</dt><dd>项目原创合成音效</dd>
+        <dt>开场配乐</dt>
+        <dd>埃里克·萨蒂《第一号吉姆诺佩迪舞曲》 · Robin Alciatore 钢琴演奏 · Musopen 提供 · <a href="https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg" target="_blank" rel="noopener">公有领域录音</a></dd>
+      </dl>
+      <form method="dialog"><button type="submit">返回</button></form>
+    </dialog>
+  </section>
+
   <div class="app-shell">
     <div class="grain" aria-hidden="true"></div>
 
@@ -266,7 +339,8 @@
   <script src="knowledge/historical-kb.js"></script>
   <script src="knowledge/dialogue-data.js"></script>
   <script src="knowledge-dialogue.js?v=5"></script>
-  <script src="game.js?v=15"></script>
+  <script src="game.js?v=16"></script>
+  <script src="intro.js?v=2"></script>
 </body>
 </html>
 

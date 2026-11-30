@@ -1627,7 +1627,10 @@ function showEnding(ending, changes) {
     </div>
   `);
 
-  $('#restartAfterEndBtn').addEventListener('click', () => resetGame());
+  $('#restartAfterEndBtn').addEventListener('click', () => {
+    resetGame();
+    document.dispatchEvent(new Event('versailles:return-to-cover'));
+  });
 }
 
 function attachNpcHandlers() {

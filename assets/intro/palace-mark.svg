@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="64" viewBox="0 0 304 64" fill="none">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0b5"/>
+      <stop offset="1" stop-color="#ae7738"/>
+    </linearGradient>
+    <g id="wing">
+      <path d="M49 55V31h65v24M47 31h68M44 28h71M49 26h63M61 26v-6h9v6m8 0v-6h9v6m9 0v-6h9v6M54 55V33m56 0v22M55 44h54"/>
+      <path d="M61 41v-5m9 5v-5m9 5v-5m9 5v-5m9 5v-5m9 5v-5M61 52v-5m9 5v-5m9 5v-5m9 5v-5m9 5v-5m9 5v-5"/>
+      <path d="M46 28v-9m-2 2h4m63 7V17m-2 2h4M49 55H33m12 3H20"/>
+    </g>
+  </defs>
+  <g stroke="url(#gold)" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#wing"/>
+    <use href="#wing" transform="translate(304 0) scale(-1 1)"/>
+    <path d="M113 55V29l14-8 11 4m53 30V29l-14-8-11 4m-28 30V23h28v32m-32-32h36l-18-10-18 10Zm18-10V5m-3 3h6M114 34h24m28 0h24m-70 0v21m8-21v21m48-21v21m8-21v21m-39 0V33a7 7 0 0 1 14 0v22m-12 0V37a5 5 0 0 1 10 0v18M100 55h104m-86 3h68M3 60h298"/>
+    <circle cx="152" cy="20" r="1.6"/>
+  </g>
+</svg>
