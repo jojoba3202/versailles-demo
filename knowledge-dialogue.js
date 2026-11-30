@@ -8,10 +8,22 @@ function resolveHistoricalQuestion(npcId, day, question, topicId=null) {
 }
 function chatHistory(npcId) { state.dialogueLog ||= {}; return state.dialogueLog[npcId] ||= []; }
 
+const DAILY_QUESTION_LIMIT = 4;
+
+function todaysQuestions(npcId) {
+  return chatHistory(npcId).filter(turn => turn.day === state.day);
+}
+
+function meetingOpening(npc) {
+  if (!lastMeetingOption(npc)) return TALKS[npc.id][0];
+  const newTopic = dialogueTopics(npc.id, state.day).find(topic => topic[5] === state.day);
+  return newTopic
+    ? `特使先生，今天我们可以就「${newTopic[1]}」继续交换意见。`
+    : '特使先生，又见面了。上次桌上还有几项议题，您今天想先谈哪一项？';
+}
+
 function meetingHeader(npc, status, memory) {
-  const portrait = npc.id === 'orlando'
-    ? 'assets/conference/italian-delegate.png'
-    : `assets/portraits/${npc.id}.jpg`;
+  const portrait = `assets/portraits/${delegateArtId(npc.id)}.jpg`;
   return `<header class="dialogue-top meeting-header">
     <div class="dialogue-heading" data-npc="${npc.id}">
       <img class="meeting-portrait" src="${portrait}" alt="">
@@ -27,33 +39,79 @@ function meetingHeader(npc, status, memory) {
 
 function meetingBubbleHtml(id, name, message) {
   const side = id === 'envoy' ? 'kb-player' : 'kb-npc';
-  const move = `<img class="speaker-icon" src="assets/conference/${id}.png" alt="">`;
-  return `<div class="meeting-turn ${side}">${move}<div class="kb-bubble ${side}"><small>${escapeHtml(name)}</small><p>${escapeHtml(message)}</p></div></div>`;
+  const sprite = `<img class="speaker-icon" src="assets/conference/${delegateArtId(id)}.png" alt="">`;
+  return `<div class="meeting-turn ${side}">${sprite}<div class="kb-bubble ${side}"><small>${escapeHtml(name)}</small><p>${escapeHtml(message)}</p></div></div>`;
 }
 
 function renderChat(npcId) {
- const npc=NPCS[npcId], log=chatHistory(npcId), box=$('#chatTranscript'); if(!box)return;
- let lines = meetingBubbleHtml(npcId, npc.short, TALKS[npcId][0]);
+ const npc=NPCS[npcId], log=todaysQuestions(npcId), box=$('#chatTranscript'); if(!box)return;
+ let lines = meetingBubbleHtml(npcId, npc.short, meetingOpening(npc));
  for (const turn of log) {
    lines += meetingBubbleHtml('envoy', '你 · 法国特使', turn.question);
    lines += meetingBubbleHtml(npcId, npc.short, turn.answer);
  }
  box.innerHTML = lines;
  box.scrollTop=box.scrollHeight;
- const counter=$('#chatCounter'); if(counter)counter.textContent=`${log.length}/4 次试探 · 不消耗会面次数`;
- const disabled=log.length>=4; $$('.kb-topic',dom.dialogueContent).forEach(b=>b.disabled=disabled); $('#chatInput').disabled=disabled; $('#chatSend').disabled=disabled;
+ $('#chatCounter').textContent = `今日 ${log.length}/${DAILY_QUESTION_LIMIT} 次试探`;
+ const exhausted = log.length >= DAILY_QUESTION_LIMIT;
+ $$('.kb-topic',dom.dialogueContent).forEach(button => { button.disabled = exhausted; });
+ $('#chatInput').disabled = exhausted;
+ $('#chatSend').disabled = exhausted;
 }
+
 function mountHistoricalChat(npcId) {
- const npc=NPCS[npcId], body=$('.dialogue-body',dom.dialogueContent); if(!body)return;
- const topics=dialogueTopics(npcId,state.day);
- const div=document.createElement('section'); div.className='kb-chat';div.innerHTML=`<div class="kb-chat-head"><span>会谈 · 自由试探</span><small id="chatCounter"></small></div><div class="kb-chat-notice">历史约束下的虚构对话 · 本地规则式响应，非实时大模型 · 先问再决定</div><div id="chatTranscript" class="kb-transcript" role="log" aria-live="polite"></div><div class="kb-topics">${topics.map(t=>`<button type="button" class="kb-topic" data-topic="${t[0]}">${escapeHtml(t[1])}</button>`).join('')}</div><form id="chatForm" class="kb-chat-form"><input id="chatInput" maxlength="180" autocomplete="off" placeholder="输入问题，如：这项保证需要谁批准？" aria-label="向代表提问"><button id="chatSend" type="submit">发送</button></form><small class="kb-chat-notice">试探不改变指标；下方正式选择才会消耗一次会面并形成承诺。</small>`;
- body.prepend(div);
- const send=(q,topicId)=>{q=q.trim();if(!q||state.currentNpc!==npcId||npc.resolved||chatHistory(npcId).length>=4)return;const r=resolveHistoricalQuestion(npcId,state.day,q,topicId);chatHistory(npcId).push({day:state.day,question:q,answer:r.text,topic:r.topic,refs:r.refs,kind:'FICTION'});$('#chatInput').value='';renderChat(npcId);checkpoint();};
- $$('.kb-topic',div).forEach(b=>b.onclick=()=>send('请谈谈：'+b.textContent,b.dataset.topic)); $('#chatForm').onsubmit=e=>{e.preventDefault();send($('#chatInput').value);};renderChat(npcId);
+ const npc = NPCS[npcId];
+ const body = $('.dialogue-body', dom.dialogueContent);
+ const topics = dialogueTopics(npcId, state.day);
+ const chat = document.createElement('section');
+ chat.className = 'kb-chat';
+ chat.innerHTML = `
+   <div class="kb-chat-head"><span>会谈 · 自由试探</span><small id="chatCounter"></small></div>
+   <div class="kb-chat-notice">历史约束下的虚构对话 · 本地规则式响应</div>
+   <div id="chatTranscript" class="kb-transcript" role="log" aria-live="polite"></div>
+   <div class="kb-topics">${topics.map(([id, title, , , , day]) => `
+     <button type="button" class="kb-topic" data-topic="${escapeHtml(id)}">${escapeHtml(title)}
+       ${day === state.day && day > npc.unlockDay ? '<small>今日开放</small>' : ''}
+     </button>`).join('')}</div>
+   <form id="chatForm" class="kb-chat-form">
+     <input id="chatInput" maxlength="180" autocomplete="off" placeholder="输入想向代表了解的问题" aria-label="向代表提问">
+     <button id="chatSend" type="submit">发送</button>
+   </form>
+   <small class="kb-chat-notice">试探不消耗会面次数。正式回应会形成当日会谈记录。</small>
+   ${meetingRecordHtml(npcId, true)}`;
+ body.prepend(chat);
+ const input = $('#chatInput');
+ function send(question, topicId) {
+   const text = question.trim();
+   if (!text || state.currentNpc !== npcId || hasMetToday(npcId) ||
+     todaysQuestions(npcId).length >= DAILY_QUESTION_LIMIT) return;
+   const answer = resolveHistoricalQuestion(npcId, state.day, text, topicId);
+   chatHistory(npcId).push({
+     day: state.day, question: text, answer: answer.text, topic: answer.topic, refs: answer.refs, kind: 'FICTION'
+   });
+   input.value = '';
+   renderChat(npcId);
+   checkpoint();
+ }
+ $$('.kb-topic', chat).forEach((button, index) => {
+   button.onclick = () => send('请谈谈：' + topics[index][1], button.dataset.topic);
+ });
+ $('#chatForm').onsubmit = (event) => {
+   event.preventDefault();
+   send(input.value);
+ };
+ renderChat(npcId);
 }
-function meetingRecordHtml(npcId) {
- const log=chatHistory(npcId);if(!log.length)return '';
- return `<details class="kb-record"><summary>本场试探记录（${log.length}轮）</summary>${log.map(t=>`<p><b>你：</b>${escapeHtml(t.question)}</p><p><b>代表：</b>${escapeHtml(t.answer)}</p>`).join('')}</details>`;
+
+function meetingRecordHtml(npcId, showPrevious = false) {
+ const log = showPrevious
+   ? chatHistory(npcId).filter(turn => turn.day < state.day)
+   : todaysQuestions(npcId);
+ if (!log.length) return '';
+ return `<details class="kb-record"><summary>${showPrevious ? '往日问答' : '今日试探记录'}（${log.length}轮）</summary>
+   ${log.map(turn => `<p><b>${showPrevious ? `第 ${escapeHtml(turn.day)} 日 · ` : ''}你：</b>${escapeHtml(turn.question)}</p>
+     <p><b>代表：</b>${escapeHtml(turn.answer)}</p>`).join('')}
+ </details>`;
 }
 function historicalBriefingHtml(day) {
  const iso=`1919-06-${23+day}`;
