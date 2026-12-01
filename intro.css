@@ -6,6 +6,12 @@ body.intro-active {
   width: 100dvw;
   height: 100dvh;
   overflow: hidden;
+  background: #21140d;
+}
+
+body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOverlay, #dialoguePanel) {
+  /* Override the game's entrance animation without changing descendants' visibility. */
+  opacity: 0 !important;
 }
 
 .intro {

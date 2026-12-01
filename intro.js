@@ -20,6 +20,8 @@
   const gameLayers = document.querySelectorAll('.app-shell, #startOverlay, #modalOverlay, #dialoguePanel');
   const settingsKey = 'versailles1919.intro.settings';
   let opening = false;
+  let gameReady = false;
+  let autoplayBlocked = false;
 
   function loadPreferences() {
     try {
@@ -54,7 +56,12 @@
     if (opening || intro.hidden || !musicWanted || mute.checked || music.volume === 0) {
       music.pause();
     } else if (music.paused && !music.error) {
-      music.play().catch(renderMusicButton);
+      music.play().then(() => {
+        autoplayBlocked = false;
+      }).catch((error) => {
+        if (error.name === 'NotAllowedError') autoplayBlocked = true;
+        renderMusicButton();
+      });
     }
     renderMusicButton();
   }
@@ -75,7 +82,8 @@
   }
 
   function refreshResume() {
-    const available = Boolean(readSave());
+    if (!gameReady) return false;
+    const available = typeof readSave === 'function' && Boolean(readSave());
     resume.disabled = !available;
     saveStatus.hidden = available;
     return available;
@@ -106,7 +114,7 @@
       page.removeEventListener('animationend', onAnimationEnd);
       page.removeEventListener('animationcancel', onAnimationEnd);
       intro.hidden = true;
-      document.body.classList.remove('intro-active');
+      document.body.classList.remove('intro-active', 'intro-revealing');
       gameLayers.forEach((layer) => { layer.inert = false; });
 
       if (resuming) resumeGame();
@@ -128,6 +136,7 @@
     const fallback = window.setTimeout(finish, reduced ? 280 : 1350);
     page.addEventListener('animationend', onAnimationEnd);
     page.addEventListener('animationcancel', onAnimationEnd);
+    document.body.classList.add('intro-revealing');
     intro.classList.add('is-opening');
   }
 
@@ -150,6 +159,9 @@
     musicWanted = music.paused;
     savePreferences();
   });
+  intro.addEventListener('click', (event) => {
+    if (autoplayBlocked && !event.target.closest('#introMusicToggle')) syncIntroMusic();
+  });
   for (const event of ['play', 'pause', 'error']) {
     music.addEventListener(event, renderMusicButton);
   }
@@ -163,6 +175,11 @@
     showCover();
     start.focus();
   });
+  document.addEventListener('DOMContentLoaded', () => {
+    gameReady = true;
+    start.disabled = false;
+    refreshResume();
+  }, { once: true });
 
   showCover();
 })();

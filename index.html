@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101513" />
   <title>签字之前 · 凡尔赛 1919</title>
+  <link rel="preload" as="image" href="assets/intro/versailles-hall.webp" fetchpriority="high" />
   <link rel="stylesheet" href="styles.css?v=9" />
   <link rel="stylesheet" href="west-wing.css?v=3" />
-  <link rel="stylesheet" href="conference.css?v=3" />
+  <link rel="stylesheet" href="conference.css?v=4" />
   <link rel="stylesheet" href="knowledge-dialogue.css" />
   <link rel="stylesheet" href="archive-scroll.css" />
   <link rel="stylesheet" href="meeting.css?v=3" />
-  <link rel="stylesheet" href="intro.css?v=4" />
+  <link rel="stylesheet" href="intro.css?v=5" />
+  <script defer src="intro.js?v=3"></script>
 </head>
-<body>
-  <section class="intro" id="gameIntro" aria-labelledby="introTitle" hidden>
+<body class="intro-active">
+  <section class="intro" id="gameIntro" aria-labelledby="introTitle">
     <div class="intro-book">
       <div class="intro-page">
         <div class="intro-cover">
@@ -31,7 +33,7 @@
             <p class="intro-tagline">在签字之前，一切仍可改变。</p>
           </header>
           <div class="intro-controls">
-            <button class="intro-plaque intro-start" id="introStart" type="button">
+            <button class="intro-plaque intro-start" id="introStart" type="button" disabled>
               <span class="intro-plaque-face" aria-hidden="true"></span>
               <span class="intro-plaque-flourish" aria-hidden="true">⚜︎</span>
               <span class="intro-plaque-flourish" aria-hidden="true">⚜︎</span>
@@ -86,7 +88,7 @@
     </dialog>
   </section>
 
-  <div class="app-shell">
+  <div class="app-shell" inert>
     <div class="grain" aria-hidden="true"></div>
 
     <header class="topbar">
@@ -208,9 +210,9 @@
               <span class="player-label">你 · 法国特使</span>
             </div>
             <button class="floor-staff gallery-staff" id="hallUsher" type="button" aria-label="向通廊侍者问路" title="向通廊侍者问路"></button>
-            <div class="floor-staff dining-staff" aria-hidden="true"></div>
-            <div class="floor-staff dining-guest dining-guest-west" aria-hidden="true"></div>
-            <div class="floor-staff dining-guest dining-guest-east" aria-hidden="true"></div>
+            <button class="floor-staff" data-dining-guest="nurse" type="button"></button>
+            <button class="floor-staff" data-dining-guest="aide" type="button"></button>
+            <button class="floor-staff" data-dining-guest="engineer" type="button"></button>
 
             <div class="map-note" id="mapNote" role="status">点击房间移动，点击人物会谈</div>
           </div>
@@ -285,7 +287,7 @@
     </main>
   </div>
 
-  <div class="overlay" id="startOverlay">
+  <div class="overlay" id="startOverlay" inert>
     <div class="start-card">
       <div class="start-ornament">VERSAILLES · 1919</div>
       <div class="start-grid">
@@ -318,11 +320,11 @@
     </div>
   </div>
 
-  <div class="overlay hidden" id="modalOverlay">
+  <div class="overlay hidden" id="modalOverlay" inert>
     <div class="modal-card" id="modalCard"></div>
   </div>
 
-  <aside class="dialogue-panel hidden" id="dialoguePanel" role="dialog" aria-labelledby="meetingName">
+  <aside class="dialogue-panel hidden" id="dialoguePanel" role="dialog" aria-labelledby="meetingName" inert>
     <button class="close-button" id="closeDialogue" type="button" aria-label="关闭对话">×</button>
     <div id="dialogueContent"></div>
   </aside>
@@ -330,17 +332,16 @@
   <div class="toast" id="toast" role="status"></div>
   <aside class="staff-exchange" id="staffExchange" role="status" aria-live="polite" hidden>
     <p><b>你 · 法国特使</b><span id="staffQuestion"></span></p>
-    <p><b>通廊侍者</b><span id="staffAnswer"></span></p>
+    <p><b id="staffSpeaker">通廊侍者</b><span id="staffAnswer"></span></p>
   </aside>
 
-  <script src="sandbox-data.js?v=2"></script>
-  <script src="hall.js?v=2"></script>
-  <script src="conference.js?v=4"></script>
-  <script src="knowledge/historical-kb.js"></script>
-  <script src="knowledge/dialogue-data.js"></script>
-  <script src="knowledge-dialogue.js?v=5"></script>
-  <script src="game.js?v=16"></script>
-  <script src="intro.js?v=2"></script>
+  <script defer src="sandbox-data.js?v=2"></script>
+  <script defer src="hall.js?v=3"></script>
+  <script defer src="conference.js?v=5"></script>
+  <script defer src="knowledge/historical-kb.js"></script>
+  <script defer src="knowledge/dialogue-data.js"></script>
+  <script defer src="knowledge-dialogue.js?v=5"></script>
+  <script defer src="game.js?v=17"></script>
 </body>
 </html>
 

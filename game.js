@@ -1058,8 +1058,7 @@ function sandboxKeydown(event) {
   const key = event.key.toLowerCase();
   if (key === 'e' && !event.repeat) {
     event.preventDefault();
-    if (staffNearby()) speakWithHallStaff();
-    else collectAtStation();
+    if (!speakWithNearbyFloorNpc()) collectAtStation();
     return;
   }
   beginFreeStep(event, key);

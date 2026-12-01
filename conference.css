@@ -1,5 +1,9 @@
 .map .room-china { --floor:url("assets/conference/china.jpg"); }
 .map .room-italy { --floor:url("assets/conference/italy.jpg"); }
+.map .room-dining, .map .room-dining:hover {
+  --floor:url("assets/conference/banquet-floor.jpg");
+  background-size:100% 100%;
+}
 .map .room::before { content:none; }
 .map-connectors { z-index:4; }
 .map-connectors path { stroke-linecap:butt; stroke:#d8c5a0; }
@@ -24,17 +28,15 @@
   transform:translate(-50%, -100%);
   border:0;
   padding:0;
-  pointer-events:none;
+  cursor:pointer;
   background: url("assets/conference/usher.png") center bottom / contain no-repeat;
   filter:drop-shadow(0 2px 1px #20190c91);
 }
-.gallery-staff { left:50%; top:55.1%; pointer-events:auto; cursor:pointer; }
-.gallery-staff:is(:hover,:focus-visible) { filter:drop-shadow(0 0 2px #3d2b11) drop-shadow(0 0 2px #fff7d4); }
-.dining-staff { left:10%; top:87%; animation:dining-rounds 9s ease-in-out infinite alternate; }
-.dining-guest-west { left:5%; top:74%; background-image:url("assets/conference/journalist.png"); filter:saturate(.65) drop-shadow(0 2px 1px #20190c91); }
-.dining-guest-east { left:19.4%; top:88%; background-image:url("assets/conference/envoy.png"); filter:hue-rotate(48deg) saturate(.7) drop-shadow(0 2px 1px #20190c91); }
-@keyframes dining-rounds { 0%, 20% { left:8%; } 80%, 100% { left:16%; } }
-body:has(.overlay:not(.hidden), .dialogue-panel:not(.hidden)) .dining-staff { animation-play-state:paused; }
+.floor-staff:is(:hover,:focus-visible) { filter:drop-shadow(0 0 2px #3d2b11) drop-shadow(0 0 2px #fff7d4); }
+.gallery-staff { left:50%; top:55.1%; }
+[data-dining-guest="nurse"] { background-image:url("assets/conference/banquet-nurse.png"); }
+[data-dining-guest="aide"] { background-image:url("assets/conference/banquet-aide.png"); }
+[data-dining-guest="engineer"] { background-image:url("assets/conference/banquet-engineer.png"); }
 .staff-exchange {
   position:fixed;
   z-index:40;

@@ -206,7 +206,7 @@ function setupConference() {
     el.style.setProperty('--figure', `url("assets/conference/${artId}.png")`);
   });
   dom.map.addEventListener('click', event => {
-    if (event.target.closest('.room,.npc,#hallUsher') || !canExplore() || movementFrame !== null) return;
+    if (event.target.closest('.room,.npc,.floor-staff') || !canExplore() || movementFrame !== null) return;
     const rect = dom.map.getBoundingClientRect(), x = (event.clientX-rect.left)*100/rect.width, y = (event.clientY-rect.top)*100/rect.height;
     if (walkRegion(x,y) === 'corridor') movePlayerTo(x,y,'corridor');
   });
