@@ -1,0 +1,54 @@
+{
+  "note": "下列 key 仅为交付文件标识，非现有代码结局 ID；接入时按实际源码判定映射。",
+  "endings": [
+    {
+      "asset_key": "01_fragile_peace",
+      "title": "脆弱的和平",
+      "subtitle": "一线窗口",
+      "cg": "assets/images/endings/01_fragile_peace.png",
+      "bgm_candidate": "B03"
+    },
+    {
+      "asset_key": "02_harsh_peace",
+      "title": "严厉的和平",
+      "subtitle": "二十年的休战",
+      "cg": "assets/images/endings/02_harsh_peace.png",
+      "bgm_candidate": "B04"
+    },
+    {
+      "asset_key": "03_compromise_truce",
+      "title": "妥协的休战",
+      "subtitle": "没有掌声的签字",
+      "cg": "assets/images/endings/03_compromise_truce.png",
+      "bgm_candidate": "B04"
+    },
+    {
+      "asset_key": "04_secret_diplomacy",
+      "title": "秘密外交的代价",
+      "subtitle": "走廊的回声",
+      "cg": "assets/images/endings/04_secret_diplomacy.png",
+      "bgm_candidate": "B05"
+    },
+    {
+      "asset_key": "05_isolated_victory",
+      "title": "被孤立的胜利",
+      "subtitle": "胜利者的孤独",
+      "cg": "assets/images/endings/05_isolated_victory.png",
+      "bgm_candidate": "B05"
+    },
+    {
+      "asset_key": "06_unresolved_treaty",
+      "title": "悬而未决的条约",
+      "subtitle": "等待下一次危机",
+      "cg": "assets/images/endings/06_unresolved_treaty.png",
+      "bgm_candidate": "B04"
+    },
+    {
+      "asset_key": "07_conference_breakdown",
+      "title": "会议破裂",
+      "subtitle": "无人签字",
+      "cg": "assets/images/endings/07_conference_breakdown.png",
+      "bgm_candidate": "B05"
+    }
+  ]
+}

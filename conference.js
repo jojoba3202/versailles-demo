@@ -49,7 +49,7 @@ function migrateLegacyMeetings(entry) {
     if (!option) continue;
     const promise = saved.promises.find(item => item.npc === npc.short && item.text === option.promise?.text);
     const day = clamp(promise?.day ?? fallbackDay, npc.unlockDay, saved.day);
-    meetings.push({ day, npcId: npc.id, optionId: option.id });
+    meetings.push({ day, npcId: npc.id, optionId: option.id, estimatedDay: !promise });
   }
   return meetings;
 }
@@ -75,9 +75,9 @@ function resumeGame() {
   dom.soundBtn.textContent = state.soundOn ? '音效：开' : '音效：关';
   hideModal();
   syncMusic();
-  renderAll();
+  renderAll(state.phase !== 'ending');
   followPlayer();
-  if (state.phase === 'ending') showEnding(classifyEnding(), state.signatureDeltas);
+  if (state.phase === 'ending') Epilogue.resume(state);
   else if (state.phase === 'treaty') showFinalTreaty();
   else if (state.phase === 'evening') showDaySummary();
   else if (!state.ap) endDay();
@@ -93,8 +93,12 @@ function mountResolutionEditor() {
   const initialDraft = () => [DRAFTS[state.draftPosture], ...DIPLOMACY_FILES.filter(f => state.briefings.includes(f.id)).map(f => f.proposal)].join('\n\n');
   const editor = document.createElement('section');
   editor.className = 'resolution-editor';
-  editor.innerHTML = '<label for="resolutionBody">决议正文</label><p>立场影响结局指标。你写下的条款将逐字收入结案档案。</p><textarea id="resolutionBody" rows="6" maxlength="8000"></textarea><div class="modal-actions"><small id="draftStatus" role="status"></small><button id="signResolution" class="primary-button" type="button">签署决议并闭幕 →</button></div>';
+  editor.innerHTML = '<label for="resolutionBody">决议正文</label><p>立场影响结局指标。你写下的条款将逐字收入结案档案。</p><textarea id="resolutionBody" rows="6" maxlength="8000"></textarea>';
   dom.modalCard.append(editor);
+  const actions = document.createElement('div');
+  actions.className = 'modal-actions resolution-actions';
+  actions.innerHTML = '<small id="draftStatus" role="status"></small><button id="signResolution" class="primary-button" type="button">签署决议并闭幕 →</button>';
+  dom.modalCard.append(actions);
   const area = $('#resolutionBody');
   const sign = $('#signResolution');
   function refresh() {
@@ -156,35 +160,9 @@ function beginFreeStep(event, key) {
   freeFrame = requestAnimationFrame(tick);
 }
 
-let musicTimer = null;
-let beat = 0;
-const HARMONY = [[50,57,65],[55,62,67],[48,55,64],[53,60,65],[46,53,62],[52,59,67],[45,57,64],[50,57,65]];
-const MELODY = [69,0,72,70,69,67,67,64,0,65,69,72,74,0,70,71,67,64,69,67,61,62,0,0];
-function piano(note, length, level, delay = 0) {
-  if (!note) return;
-  const now = audioContext.currentTime + delay;
-  const osc = audioContext.createOscillator(), env = audioContext.createGain();
-  osc.type = 'triangle'; osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
-  env.gain.setValueAtTime(.0001,now); env.gain.exponentialRampToValueAtTime(level,now+.018);
-  env.gain.exponentialRampToValueAtTime(.0001,now+length);
-  osc.connect(env); env.connect(audioContext.destination); osc.start(now); osc.stop(now+length);
-}
 function syncMusic() {
-  clearInterval(musicTimer); musicTimer = null;
   $('#musicBtn').textContent = state.musicOn ? '配乐：开' : '配乐：关';
-  if (!state.musicOn || !state.started || document.hidden || state.phase === 'ending') return;
-  try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    audioContext.resume().catch(() => {});
-    const play = () => {
-      const chord = HARMONY[Math.floor(beat / 3)];
-      if (beat % 3 === 0) piano(chord[0], .75, .032);
-      else { piano(chord[1], .39, .019); piano(chord[2], .43, .014); }
-      piano(MELODY[beat], .64, .025);
-      beat = (beat + 1) % MELODY.length;
-    };
-    play(); musicTimer = setInterval(play, 545);
-  } catch { $('#musicBtn').textContent = '配乐不可用'; }
+  if (state.phase !== 'ending') GameAudio.scene(state.started ? 'B02' : null, state.musicOn);
 }
 
 function delegateArtId(npcId) {
@@ -212,7 +190,7 @@ function setupConference() {
   });
   document.addEventListener('keyup', e => { held.delete(e.key.toLowerCase()); if (!held.size) stopFreeWalk(); });
   window.addEventListener('blur',stopFreeWalk);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopFreeWalk(); syncMusic(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopFreeWalk(); });
   $('#musicBtn').onclick = () => { state.musicOn = !state.musicOn; syncMusic(); checkpoint(); };
   $('#saveBtn').onclick = () => showToast(checkpoint() ? '已存至此浏览器，可从封面继续。' : '暂未保存。请在停步后重试，并检查浏览器存储权限。');
   $('#resumeBtn').onclick = resumeGame;

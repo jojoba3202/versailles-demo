@@ -1,0 +1,233 @@
+{
+  "note": "原始交付文件校验清单；效果图不是运行时背景。未做放大、重绘或压缩转码。",
+  "files": [
+    {
+      "path": "docs/START-SCREEN-DESIGN.md",
+      "original_name": "versailles_start_screen_design_v1.md",
+      "role": "design_spec",
+      "notes": "",
+      "bytes": 7823,
+      "sha256": "201368ed0117bc0d819ad62e23a1ce831c9c1be71da04a70d139118be3aae96f"
+    },
+    {
+      "path": "docs/ENDING-SCREEN-DESIGN.md",
+      "original_name": "versailles_ending_screen_design_v1.md",
+      "role": "design_spec",
+      "notes": "",
+      "bytes": 14861,
+      "sha256": "0cd3e3bbf2e461d17b9faae49e4667880b404ad9656e153b32cbd8f6cbb9694a"
+    },
+    {
+      "path": "docs/ANIMATION-DESIGN.md",
+      "original_name": "ANIMATION-DESIGN.md",
+      "role": "design_spec",
+      "notes": "",
+      "bytes": 23225,
+      "sha256": "45567735fd09c1df89a98daaf82da3ea253f4c3fd034d28177ce31c1647ee131"
+    },
+    {
+      "path": "docs/AUDIO-DESIGN.md",
+      "original_name": "AUDIO-DESIGN.md",
+      "role": "design_spec",
+      "notes": "",
+      "bytes": 11401,
+      "sha256": "d1fe433a8eacfb8559fb6aa0d8b9f9de580e792b77c31e05728117799b7e2bdc"
+    },
+    {
+      "path": "docs/word/START-SCREEN-DESIGN.docx",
+      "original_name": "versailles_start_screen_design_v1.docx",
+      "role": "editable_document",
+      "notes": "",
+      "bytes": 43902,
+      "sha256": "3c469ef49c4782a028df461523c4fdec8d939fdba1e04d1fb95adae4764fbae0"
+    },
+    {
+      "path": "docs/word/ENDING-SCREEN-DESIGN.docx",
+      "original_name": "versailles_ending_screen_design_v1.docx",
+      "role": "editable_document",
+      "notes": "",
+      "bytes": 47322,
+      "sha256": "a8803174edb572629bd3ed876f992391225b4e5921072e7fe065d63e65612db0"
+    },
+    {
+      "path": "assets/images/endings/01_fragile_peace.png",
+      "original_name": "凡尔赛镜厅的和约协商.png",
+      "role": "ending_cg_draft",
+      "notes": "脆弱的和平 · 一线窗口；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2720345,
+      "sha256": "a56f5038903cf18693db512ea783ddade1ecc8fe3be3438c6857c77660e14d96",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/02_harsh_peace.png",
+      "original_name": "凡尔赛宫的严厉和平.png",
+      "role": "ending_cg_draft",
+      "notes": "严厉的和平 · 二十年的休战；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2580713,
+      "sha256": "988a7b3656ed5deb8af81026115707cd1240f6ea7b110078d5d4109983d044cc",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/03_compromise_truce.png",
+      "original_name": "凡尔赛宫外的沉重签约时刻.png",
+      "role": "ending_cg_draft",
+      "notes": "妥协的休战 · 没有掌声的签字；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2580180,
+      "sha256": "a81e25bf2ad9b8a1e54f6f577582acd2b2390891c922d147764bff56edba3b4a",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/04_secret_diplomacy.png",
+      "original_name": "凡尔赛密会_背叛与疑云.png",
+      "role": "ending_cg_draft",
+      "notes": "秘密外交的代价 · 走廊的回声；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2457342,
+      "sha256": "8ff2ab524ce8839de0a7844255ce2b86d7887aa228bd8b15cd435840d6a19154",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/05_isolated_victory.png",
+      "original_name": "凡尔赛镜厅_孤独的胜利.png",
+      "role": "ending_cg_draft",
+      "notes": "被孤立的胜利 · 胜利者的孤独；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2589708,
+      "sha256": "a69c6ca783d21ffd06fc999483385c4450521e8179ec618996ef3e1f6c418295",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/06_unresolved_treaty.png",
+      "original_name": "凡尔赛未决之约.png",
+      "role": "ending_cg_draft",
+      "notes": "悬而未决的条约 · 等待下一次危机；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2608875,
+      "sha256": "4dd3046f63869beaf3f9d7a2526606294ce50871da7cef6b4f20df1b2795448b",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "assets/images/endings/07_conference_breakdown.png",
+      "original_name": "镜厅中的未签署条约.png",
+      "role": "ending_cg_draft",
+      "notes": "会议破裂 · 无人签字；原始分辨率，历史细节及纸面字迹待校核。",
+      "bytes": 2715313,
+      "sha256": "03e6fb68032f8dc078268ed7400254ed49849f0c802a4bd7141733df2874c0c6",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/menu/menu_concept_01.png",
+      "original_name": "a_cinematic_detailed_historically_styled_game_ti.png",
+      "role": "ui_reference",
+      "notes": "第3款为推荐基准；标题、按钮均烧录，仅供参照。",
+      "bytes": 2372856,
+      "sha256": "07ff38f5319e0569319ba59b7190594aa3b02c4bbd8c15b0bf4c4571e23c3851",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/menu/menu_concept_02.png",
+      "original_name": "a_cinematic_highly_detailed_historical_game_title.png",
+      "role": "ui_reference",
+      "notes": "第3款为推荐基准；标题、按钮均烧录，仅供参照。",
+      "bytes": 2478912,
+      "sha256": "ab0fb46e2f6b3e40270d8ade10dbf4c38ae6e5ed50d25ec5c88aeebfc3b8c36a",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/menu/menu_concept_03.png",
+      "original_name": "a_cinematic_highly_detailed_game_main_menu_title.png",
+      "role": "ui_reference",
+      "notes": "第3款为推荐基准；标题、按钮均烧录，仅供参照。",
+      "bytes": 2439254,
+      "sha256": "682f79afdae62a0a37b087a1eb096ea3de5661e7412fa4c8ad0faf1f2182e6cb",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/menu/menu_concept_04.png",
+      "original_name": "a_cinematic_highly_detailed_historical_themed_ga.png",
+      "role": "ui_reference",
+      "notes": "第3款为推荐基准；标题、按钮均烧录，仅供参照。",
+      "bytes": 2334896,
+      "sha256": "862ecdd8e1a2efb71b9de9dadd640cb2da79b609a955f4fc732dffbdb6672d52",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/ending_screen_fragile_peace.png",
+      "original_name": "凡尔赛的脆弱和平.png",
+      "role": "ui_reference",
+      "notes": "结局主界面；演示数值不可用于真实结算。",
+      "bytes": 2691459,
+      "sha256": "b7861cd188d6bfccb744fa52de83fffccb9983144aeffdd00891fcc973c2747b",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/diplomatic_dossier.png",
+      "original_name": "versailles_diplomatic_dossier_concept.png",
+      "role": "ui_reference",
+      "notes": "独立裁切稿，769×544，非16:9；演示数值不可用于真实结算。",
+      "bytes": 752264,
+      "sha256": "2055671176bd765109721d6e7d207aa9b5bd787bd0eabd765190dea8dda9ae7d",
+      "width": 769,
+      "height": 544
+    },
+    {
+      "path": "references/ui/historical_archive.png",
+      "original_name": "a_richly_detailed_cinematic_user_interface_illust.png",
+      "role": "ui_reference",
+      "notes": "锁定卡片仍露出内容；正式实现必须遮挡名称、图像及条件。侧栏额外栏目并非首期必做功能。；演示数值不可用于真实结算。",
+      "bytes": 2448082,
+      "sha256": "2608e4d0e3286cf5a02684778efdeb9762570bddde5747dea1ea35b6c0a9e6e7",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/ending_board_01.png",
+      "original_name": "a_detailed_ui_concept_composite_image_a_game_endi.png",
+      "role": "ui_reference",
+      "notes": "综合展示板；演示数值不可用于真实结算。",
+      "bytes": 2676892,
+      "sha256": "58a041fafc0700888de153e5c5c1f446ce82dc3accf95834b3f314067defc743",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "references/ui/ending_board_02.png",
+      "original_name": "a_detailed_composite_image_a_polished_game_ui_con.png",
+      "role": "ui_reference",
+      "notes": "综合展示板；演示数值不可用于真实结算。",
+      "bytes": 2909413,
+      "sha256": "c21ce7c551edd4a3ea44d55e3371ddcd61b5bf7b6373b42901a4ee88d964444a",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "references/ui/ending_board_03.png",
+      "original_name": "a_detailed_composite_ui_graphic_design_image_for_t.png",
+      "role": "ui_reference",
+      "notes": "综合展示板；演示数值不可用于真实结算。",
+      "bytes": 2758763,
+      "sha256": "a4a968cb9599327ebefc1dfe6e9437578203b853c3c03f2c950911ee65e6168f",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "references/alternates/secret_diplomacy_earlier.png",
+      "original_name": "秘密外交的代价.png",
+      "role": "alternate_cg",
+      "notes": "早期版本；不作为默认 CG。",
+      "bytes": 2429621,
+      "sha256": "3ec1efbf8799a2e4a2b2f5c1a8cae2e65eb580618b0db2b4613446c60ea70f43",
+      "width": 1672,
+      "height": 941
+    }
+  ]
+}

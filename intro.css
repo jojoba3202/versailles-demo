@@ -32,10 +32,11 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 
 .intro-cover {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   justify-items: center;
   isolation: isolate;
-  overflow: auto;
+  overflow: clip;
   padding: max(clamp(1.45rem, 7.2svh, 5.5rem), env(safe-area-inset-top))
     max(1rem, env(safe-area-inset-right))
     max(clamp(2.5rem, 10.8svh, 7.5rem), env(safe-area-inset-bottom))
@@ -99,29 +100,6 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
   0% { opacity: .26; transform: scaleX(.98) skewY(-.45deg); }
   53% { opacity: .9; }
   100% { opacity: .51; transform: scaleX(1.045) skewY(.65deg); }
-}
-
-.intro-music {
-  position: absolute;
-  top: max(.9rem, env(safe-area-inset-top));
-  right: max(1rem, env(safe-area-inset-right));
-  display: inline-flex;
-  align-items: center;
-  gap: .4em;
-  min-height: 44px;
-  padding: .35rem .75rem;
-  border: 1px solid #b68d4c87;
-  border-radius: .2rem;
-  background: #21150dcc;
-  color: #f5dfac;
-  font: 600 .9rem/1.2 var(--intro-serif);
-  cursor: pointer;
-}
-.intro-music:hover:not(:disabled) { border-color: var(--intro-gold); }
-.intro-music:focus-visible { outline: 2px solid #ffdf98; outline-offset: 3px; }
-.intro-music:disabled { color: #deccaa; cursor: default; }
-.intro-music-icon {
-  font: 1.2em/1 Georgia, "Segoe UI Symbol", serif;
 }
 
 .intro-heading, .intro-controls { width: min(100%, 66rem); }
@@ -322,40 +300,24 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 }
 .intro-plaque:active:not(:disabled) { transform: translateY(2px); filter: brightness(.96); }
 
-.intro-menu {
+.intro-secondary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.45rem, 2.35vw, 2.6rem);
-  width: min(100%, clamp(22rem, 46.4vw, 54rem));
-  margin: clamp(1.3rem, 4.3svh, 3rem) auto 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, .8fr) repeat(2, minmax(0, 1fr));
+  gap: clamp(.45rem, 1.5vw, 1.5rem);
+  width: min(100%, 60rem);
+  margin: clamp(.75rem, 3.1svh, 2.3rem) auto 0;
 }
-.intro-menu button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(.28rem, .8vw, .85rem);
+.intro-secondary button {
+  min-width: 0;
   min-height: clamp(44px, 5.3svh, 3.9rem);
-  padding: .35rem 8%;
-  font: 700 clamp(.82rem, 1.45vw, 1.6rem)/1.15 var(--intro-serif);
-  white-space: nowrap;
+  padding: .35rem .55rem;
+  font: 700 clamp(.95rem, 1.4vw, 1.45rem)/1.15 var(--intro-serif);
+  white-space: normal;
   text-shadow: 0 1px 4px #0d0703;
 }
-.intro-menu button svg {
-  flex: 0 0 auto;
-  width: 1.18em;
-  height: 1.18em;
-  fill: none;
-  color: #edd095;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.intro-menu button:disabled { opacity: .63; cursor: default; }
+.intro-secondary button:disabled { color: #ddd4c8; filter: grayscale(1); opacity: .76; cursor: default; }
 .intro-menu-rule { width: min(63%, 26rem); margin-top: .38em; }
 .intro-save-status {
-  position: absolute;
-  inset: 100% 0 auto;
   margin: .15rem 0 0;
   color: #e4d6be;
   font-size: .8rem;
@@ -427,43 +389,52 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 .intro-dialog dt { font-weight: 700; }
 .intro-dialog dd { margin: 0 0 .7rem; }
 .intro-dialog form { margin-top: 1.2rem; }
+.intro-dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .intro-dialog input { accent-color: #71301d; }
 .intro-dialog :focus-visible { outline-color: #71301d; outline-offset: 3px; }
 .intro-setting { display: flex; align-items: center; gap: .55rem; min-height: 44px; }
 .intro-volume { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; padding: .45rem 0; }
 .intro-volume input { grid-column: 1 / -1; width: 100%; }
 
-@media (max-width: 550px) {
+@media (max-width: 700px), (max-width: 980px) and (pointer: coarse) {
   .intro-cover {
-    padding-top: max(10svh, env(safe-area-inset-top));
-    padding-bottom: max(9svh, env(safe-area-inset-bottom));
+    padding-top: max(clamp(1rem, 5svh, 3rem), env(safe-area-inset-top));
+    padding-bottom: max(clamp(.7rem, 4svh, 2.5rem), env(safe-area-inset-bottom));
   }
   .intro-scene { background-position: center, center, 50% center; }
   .intro-palace { width: clamp(8.25rem, 42vw, 12rem); }
   .intro-sunbeams { inset-inline: -45% -4%; }
-  .intro-music { top: max(.4rem, env(safe-area-inset-top)); }
   .intro-title-frame::before, .intro-title-frame::after { flex-basis: clamp(1.15rem, 7.4vw, 2.4rem); }
   .intro-heading h1 { font-size: clamp(2.15rem, 13vw, 4.25rem); }
   .intro-rule { width: 73%; }
   .intro-tagline { letter-spacing: .1em; }
-  .intro-controls { padding-top: 2rem; }
-  .intro-start { min-height: clamp(4.7rem, 10.8svh, 6.3rem); }
-  .intro-menu { gap: .3rem; margin-top: 1.4rem; }
-  .intro-menu button { gap: .22rem; padding-inline: .2rem; }
-  .intro-menu button svg { width: 1em; height: 1em; }
+  .intro-controls { padding-top: .6rem; }
+  .intro-start { min-height: clamp(3.5rem, 8svh, 5.2rem); }
+  .intro-secondary { grid-template-columns: minmax(0, 1fr); gap: .28rem; width: min(100%, 18rem); }
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .intro-cover { padding-block: .85rem 2.1rem; }
+@media (max-height: 620px) {
+  .intro-cover { padding-block: max(.7rem, env(safe-area-inset-top)) max(.7rem, env(safe-area-inset-bottom)); }
   .intro-palace { width: clamp(7rem, 33svh, 10rem); }
   .intro-title-frame::before, .intro-title-frame::after { flex-basis: clamp(1.3rem, 6.75svh, 2.5rem); }
-  .intro-heading h1 { font-size: clamp(2.1rem, 11.5svh, 4rem); }
+  .intro-heading h1 { font-size: clamp(1.85rem, min(11.5svh, 11vw), 4rem); }
   .intro-subtitle { font-size: 1.15rem; }
   .intro-rule { font-size: .95rem; }
   .intro-tagline { font-size: .88rem; }
-  .intro-controls { padding-top: 1rem; }
-  .intro-start { min-height: 3.25rem; }
-  .intro-menu { margin-top: .8rem; }
+  .intro-controls { padding-top: .3rem; }
+  .intro-start { min-height: 3.25rem; font-size: clamp(1.85rem, 7vh, 2.7rem); }
+  .intro-secondary { margin-top: .6rem; }
+}
+
+@media (max-height: 480px) {
+  .intro-cover { padding-block: max(.4rem, env(safe-area-inset-top)) max(.4rem, env(safe-area-inset-bottom)); }
+  .intro-palace, .intro-tagline, .intro-rule { display: none; }
+  .intro-heading h1 { font-size: clamp(1.55rem, min(9vw, 8svh), 3.3rem); }
+  .intro-title-frame::before, .intro-title-frame::after { flex-basis: .9rem; }
+  .intro-subtitle { font-size: .85rem; }
+  .intro-start { min-height: 40px; font-size: clamp(1.45rem, 6svh, 2.5rem); padding-block: .25rem; }
+  .intro-secondary { gap: .2rem; margin-top: .5rem; }
+  .intro-secondary button { min-height: 34px; padding-block: .16rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -474,3 +445,36 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 .intro.is-reduced .intro-plaque { transition: none; }
 .intro.is-opening .intro-scene::before, .intro.is-opening .intro-sunbeams { animation-play-state: paused; }
 .intro.is-reduced .intro-scene::before, .intro.is-reduced .intro-sunbeams { animation: none; }
+.intro-skip {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid #b68d4c;
+  background: #21150def;
+  pointer-events: auto;
+}
+.intro-skip[hidden] { display: none; }
+@media (max-width: 720px) {
+  .top-actions #gameSettings { display: inline-flex; }
+}
+.intro-volume span { grid-column: 1; grid-row: 1; }
+.intro-volume output { grid-column: 2; grid-row: 1; }
+.intro-volume input { grid-row: 2; }
+.intro.is-closing { pointer-events: none; }
+.intro.is-closing:not(.is-reduced) .intro-book { perspective: 2400px; perspective-origin: 9% center; }
+.intro.is-closing:not(.is-reduced) .intro-page {
+  transform-origin: 9% center;
+  transform-style: preserve-3d;
+  animation: intro-close-book 1.4s cubic-bezier(.4, .06, .55, 1) both;
+}
+.intro.is-closing:not(.is-reduced) :is(.intro-cover, .intro-paper) { backface-visibility: hidden; }
+.intro.is-closing:not(.is-reduced) .intro-paper { visibility: visible; }
+.intro.is-closing.is-reduced .intro-page { animation: intro-fade 180ms ease-out reverse both; }
+
+@keyframes intro-close-book {
+  0%, 21% { transform: translateX(-103%) rotateY(-170deg); }
+  49% { transform: translateX(-19%) rotateY(-93deg); }
+  73%, 100% { transform: translateX(0) rotateY(0); }
+}

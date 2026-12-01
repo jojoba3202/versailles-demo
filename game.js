@@ -36,6 +36,10 @@ const INITIAL_STATE = {
   promises: [],
   evidence: [],
   briefings: [],
+  briefingRecords: {},
+  recordOrder: 0,
+  openingStats: null,
+  closedCase: null,
   leakTriggered: false,
   currentNpc: null,
   currentRoom: 'main',
@@ -636,7 +640,6 @@ const dom = {
   startSelfTestBtn: $('#startSelfTestBtn')
 };
 
-let audioContext = null;
 let toastTimer = null;
 let movementFrame = null;
 
@@ -679,15 +682,7 @@ function lastMeetingOption(npc) {
 }
 
 function playSound(kind = 'click') {
-  if (!state.soundOn) return;
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    const cues = { click:[74], move:[57], success:[67,74], alert:[62,61] };
-    const notes = cues[kind] || cues.click;
-    notes.forEach((note,i) => piano(note, kind === 'move' ? .08 : .22, .038, i*.115));
-  } catch (error) {
-    // Audio is a nice-to-have; the game remains fully playable without it.
-  }
+  if (state.soundOn) GameAudio.gameplayEffect(kind);
 }
 
 function showToast(message) {
@@ -846,7 +841,7 @@ function renderPlayer() {
   });
 }
 
-function renderAll() {
+function renderAll(save = true) {
   renderDayStrip();
   renderStats();
   renderPromises();
@@ -874,7 +869,7 @@ function renderAll() {
   dom.endDayBtn.querySelector('span').innerHTML = state.ap > 0 ? '结束这一天 <b>→</b>' : '进入晚间简报 <b>→</b>';
   dom.endDayHint.textContent = state.ap > 0 ? `今天还可进行 ${state.ap} 次会面` : '今天没有剩余会面';
   renderSandbox();
-  checkpoint();
+  return save && checkpoint();
 }
 
 function cancelWalk() {
@@ -886,6 +881,7 @@ function cancelWalk() {
 
 function canExplore() {
   return state.started && state.phase === 'morning'
+    && !$('#introSettingsDialog').open
     && dom.modalOverlay.classList.contains('hidden')
     && dom.dialoguePanel.classList.contains('hidden');
 }
@@ -1039,6 +1035,7 @@ function showSandboxArchive(opener) {
       || !state.evidence.includes(file.id) || state.briefings.includes(file.id)
       || state.briefings.length >= BRIEF_LIMIT) return;
     state.briefings.push(file.id);
+    state.briefingRecords[file.id] = { day: state.day, order: ++state.recordOrder };
     applyEffects(file.effects);
     renderAll();
     hideModal();
@@ -1115,6 +1112,7 @@ function startGame() {
   cancelWalk();
   state = clone(INITIAL_STATE);
   state.started = true;
+  state.openingStats = clone(state.stats);
   state.soundOn = dom.soundBtn.dataset.sound !== 'off';
   dom.startOverlay.classList.add('hidden');
   hideModal();
@@ -1146,7 +1144,7 @@ function askRestart() {
   });
 }
 
-function resetGame() {
+function resetGame(withSound = true) {
   cancelWalk();
   const soundOn = state.soundOn;
   state = clone(INITIAL_STATE);
@@ -1157,7 +1155,7 @@ function resetGame() {
   updateResumeButton();
   syncMusic();
   renderAll();
-  playSound('click');
+  if (withSound) playSound('click');
 }
 
 function statLabelFor(key) {
@@ -1185,6 +1183,7 @@ function addPromise(option, npc) {
     text: option.promise.text,
     npc: npc.short,
     day: state.day,
+    order: ++state.recordOrder,
     exposed: false
   });
 }
@@ -1303,7 +1302,7 @@ function chooseOption(npcId, optionId) {
     return;
   }
 
-  state.meetings.push({ day: state.day, npcId, optionId });
+  state.meetings.push({ day: state.day, npcId, optionId, order: ++state.recordOrder });
   state.ap -= 1;
   const changes = applyEffects(option.effects);
   addPromise(option, npc);
@@ -1373,6 +1372,8 @@ function endDay() {
 function triggerLeak(promise) {
   state.leakTriggered = true;
   promise.exposed = true;
+  promise.exposedDay = state.day;
+  promise.exposedOrder = ++state.recordOrder;
   const changes = applyEffects({ domestic: -12, allies: -8, legitimacy: -6, exposure: 2 });
   state.lastNews = {
     source: 'LE MATIN · 号外',
@@ -1524,112 +1525,39 @@ function chooseTreaty(posture) {
     balanced: { security: 2, acceptance: 5, domestic: -2, allies: 3, legitimacy: 4 },
     soft: { security: -6, acceptance: 12, domestic: -8, allies: 5, legitimacy: 5 }
   };
+  if (state.phase !== 'treaty' || !Object.hasOwn(effectsByPosture, posture)) return;
   state.finalPosture = posture;
   const changes = applyEffects(effectsByPosture[posture]);
   state.signatureDeltas = changes;
   state.phase = 'ending';
-  syncMusic();
-  renderAll();
-  playSound(posture === 'hard' ? 'alert' : 'success');
-  const ending = classifyEnding();
-  showEnding(ending, changes);
+  state.closedCase = classifyEnding();
+  const saved = renderAll();
+  hideModal();
+  Epilogue.complete(state, saved);
 }
 
-function classifyEnding() {
-  const { security, acceptance, domestic, allies, legitimacy } = state.stats;
+function classifyEnding(session = state) {
+  const { security, acceptance, domestic, allies, legitimacy } = session.stats;
 
   if (acceptance < 30) {
-    return {
-      title: '会议破裂',
-      kicker: '结局 · 无人签字',
-      text: '文本太苛刻，德国拒绝在签字桌前坐下。法国得到了一份可以写进报纸的草案，却没有得到一份能够执行的和平。'
-    };
+    return { id: 'breakdown', signed: false };
   }
-  if (state.exposure >= 65) {
-    return {
-      title: '秘密外交的代价',
-      kicker: '结局 · 走廊的回声',
-      text: '条约勉强签下，但秘密交易已经成为公开新闻。法国的信誉受损，盟友开始怀疑下一次承诺是否也会被藏进抽屉。'
-    };
+  if (session.exposure >= 65) {
+    return { id: 'secret', signed: true };
   }
   if (domestic < 34 && allies < 44) {
-    return {
-      title: '被孤立的胜利',
-      kicker: '结局 · 胜利者的孤独',
-      text: '你为法国争取到了安全条款，却同时失去了国内和盟友的信任。条约签下了，执行它的人却越来越少。'
-    };
+    return { id: 'isolated', signed: true };
   }
-  if (state.finalPosture === 'hard' && acceptance < 47) {
-    return {
-      title: '严厉的和平',
-      kicker: '结局 · 二十年的休战',
-      text: '法国得到了一条更安全的边界，但德国把这份条约视为羞辱。签字桌安静了，复仇的语言却在另一间房间里生长。'
-    };
+  if (session.finalPosture === 'hard' && acceptance < 47) {
+    return { id: 'harsh', signed: true };
   }
-  if (state.finalPosture === 'soft' && domestic < 46) {
-    return {
-      title: '妥协的休战',
-      kicker: '结局 · 没有掌声的签字',
-      text: '德国更可能签字，但法国国内把你称作“在凡尔赛退让的人”。你避免了一场眼前的危机，也把另一场政治危机带回了巴黎。'
-    };
+  if (session.finalPosture === 'soft' && domestic < 46) {
+    return { id: 'compromise', signed: true };
   }
   if (security >= 54 && acceptance >= 45 && domestic >= 45 && allies >= 44 && legitimacy >= 42) {
-    return {
-      title: '脆弱的和平',
-      kicker: '结局 · 一线窗口',
-      text: '没有人对这份条约完全满意，但它仍然有被执行的可能。法国得到安全，德国保留谈判空间，盟友愿意继续留在桌边。历史没有因此变好，只是暂时没有变坏。'
-    };
+    return { id: 'fragile', signed: true };
   }
-  return {
-    title: '悬而未决的条约',
-    kicker: '结局 · 等待下一次危机',
-    text: '签字勉强完成。安全、可签性与国内支持之间的裂缝没有被真正弥合，只是被写进了更复杂的附件。和平仍在，但它需要下一次谈判来维持。'
-  };
-}
-
-function showEnding(ending, changes) {
-  const publicPromises = state.promises.filter((promise) => promise.type === 'public');
-  const privatePromises = state.promises.filter((promise) => promise.type === 'private');
-  const exposed = state.promises.filter((promise) => promise.exposed);
-  const historicalRecord = DIPLOMACY_FILES.find((file) => file.id === 'signature');
-  const appliedBriefs = DIPLOMACY_FILES.filter((file) => state.briefings.includes(file.id));
-  const postureLabel = {
-    hard: '强硬草案',
-    balanced: '平衡修正案',
-    soft: '温和方案'
-  }[state.finalPosture] || '未定';
-
-  showModal(`
-    <div class="modal-kicker">${ending.kicker}</div>
-    <h2>${ending.title}</h2>
-    <div class="modal-subtitle">1919 · 凡尔赛 · 你的反事实档案</div>
-    <div class="archive-art" aria-hidden="true"></div>
-    <div class="modal-headline">${ending.text}</div>
-    <div class="modal-body">
-      <b>会议闭幕 · ${postureLabel}</b>
-      <article class="signed-copy"><h3>法国代表团最终决议</h3><p>${escapeHtml(state.resolutionText || "")}</p></article>
-      <div class="final-grid">${finalStatGrid()}</div>
-      <div class="delta-row">${changes.map((change) => deltaChip(change, true)).join('')}</div>
-      <ul class="modal-list">
-        <li>你留下了 ${publicPromises.length} 条公开承诺，${privatePromises.length} 条私下交易。</li>
-        <li>${exposed.length ? `其中 ${exposed.length} 条秘密记录被公开。` : '没有秘密记录被公开。'}</li>
-        <li>本局递交 ${appliedBriefs.length} / ${BRIEF_LIMIT} 份反事实备忘录${appliedBriefs.length ? ` · ${appliedBriefs.map((file) => file.task).join('、')}` : ''}。</li>
-        <li>历史对照：真实的《凡尔赛条约》于 1919 年 6 月 28 日签署；德国未参与条款起草，赔款、战争责任与安全安排深刻影响了战后秩序。</li>
-      </ul>
-      <article class="dossier-card">
-        <div class="modal-kicker">历史对照 · ${historicalRecord.date}</div>
-        <h3>${historicalRecord.title}</h3><p>${historicalRecord.summary}</p>${fileLinks(historicalRecord)}
-      </article>
-    </div>
-    <div class="modal-actions">
-      <button class="primary-button" id="restartAfterEndBtn" type="button">返回封面 <span>→</span></button>
-    </div>
-  `);
-
-  $('#restartAfterEndBtn').addEventListener('click', () => {
-    resetGame();
-    document.dispatchEvent(new Event('versailles:return-to-cover'));
-  });
+  return { id: 'unresolved', signed: true };
 }
 
 function attachNpcHandlers() {
@@ -1832,7 +1760,7 @@ function init() {
   dom.soundBtn.dataset.sound = 'on';
   ['startBtn', 'startSelfTestBtn', 'restartBtn', 'soundBtn', 'selfTestBtn', 'endDayBtn'].forEach((key) => { dom[key].dataset.bound = 'true'; });
   dom.startBtn.addEventListener('click', () => {
-    if (!readSave() || window.confirm('开始新一局会替换本机存档，继续吗？')) startGame();
+    if (Cover.confirmStart()) startGame();
   });
   dom.startSelfTestBtn.addEventListener('click', runSelfTest);
   dom.restartBtn.addEventListener('click', askRestart);

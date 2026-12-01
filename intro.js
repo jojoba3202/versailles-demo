@@ -1,185 +1,222 @@
 'use strict';
 
-(() => {
+const Cover = (() => {
   const intro = document.getElementById('gameIntro');
   const page = intro.querySelector('.intro-page');
-  const controls = intro.querySelector('.intro-controls');
+  const cover = intro.querySelector('.intro-cover');
   const start = document.getElementById('introStart');
   const resume = document.getElementById('introResume');
+  const archive = document.getElementById('introLastArchive');
   const saveStatus = document.getElementById('introSaveStatus');
   const settings = document.getElementById('introSettingsDialog');
   const credits = document.getElementById('introCreditsDialog');
-  const mute = document.getElementById('introMute');
-  const volume = document.getElementById('introVolume');
-  const volumeValue = document.getElementById('introVolumeValue');
-  const music = document.getElementById('introMusic');
   const musicButton = document.getElementById('introMusicToggle');
   const musicLabel = document.getElementById('introMusicLabel');
-  const reduceMotion = document.getElementById('introReduceMotion');
-  const systemReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const skip = document.getElementById('introSkip');
   const gameLayers = document.querySelectorAll('.app-shell, #startOverlay, #modalOverlay, #dialoguePanel');
-  const settingsKey = 'versailles1919.intro.settings';
-  let opening = false;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const preferences = GameAudio.preferences;
+  let finishTransition;
   let gameReady = false;
-  let autoplayBlocked = false;
-
-  function loadPreferences() {
-    try {
-      return JSON.parse(localStorage.getItem(settingsKey)) || {};
-    } catch {
-      return {};
-    }
-  }
-
-  const saved = loadPreferences();
-  let musicWanted = saved.music !== false;
-  mute.checked = saved.mute === true;
-  volume.value = Number.isFinite(saved.volume) ? saved.volume : 65;
-  reduceMotion.checked = saved.reduceMotion === true;
+  let approvedSave;
 
   function renderPreferences() {
-    volumeValue.value = volume.value + '%';
-    volume.disabled = mute.checked;
-    intro.classList.toggle('is-reduced', reduceMotion.checked || systemReduceMotion.matches);
-  }
-
-  function renderMusicButton() {
-    const silent = mute.checked || volume.valueAsNumber === 0;
-    musicButton.disabled = opening || silent || Boolean(music.error);
-    if (music.error) musicLabel.textContent = '配乐暂不可用';
-    else if (silent) musicLabel.textContent = '配乐已静音';
-    else musicLabel.textContent = music.paused ? '播放配乐' : '暂停配乐';
-  }
-
-  function syncIntroMusic() {
-    music.volume = volume.valueAsNumber / 100 * .42;
-    if (opening || intro.hidden || !musicWanted || mute.checked || music.volume === 0) {
-      music.pause();
-    } else if (music.paused && !music.error) {
-      music.play().then(() => {
-        autoplayBlocked = false;
-      }).catch((error) => {
-        if (error.name === 'NotAllowedError') autoplayBlocked = true;
-        renderMusicButton();
-      });
+    for (const input of settings.querySelectorAll('[data-preference]')) {
+      const value = preferences[input.dataset.preference];
+      if (input.type === 'checkbox') input.checked = value;
+      else {
+        input.value = value;
+        input.nextElementSibling.value = `${input.value}%`;
+        input.disabled = preferences.mute;
+      }
     }
+    document.body.classList.toggle('reduced-motion', GameAudio.reduced());
+    intro.classList.toggle('is-reduced', GameAudio.reduced());
     renderMusicButton();
   }
 
-  function savePreferences() {
-    renderPreferences();
-    syncIntroMusic();
-    try {
-      localStorage.setItem(settingsKey, JSON.stringify({
-        mute: mute.checked,
-        volume: volume.valueAsNumber,
-        reduceMotion: reduceMotion.checked,
-        music: musicWanted,
-      }));
-    } catch {
-      // Browser storage can be unavailable when the game is opened directly from disk.
-    }
+  function renderMusicButton() {
+    const silent = preferences.mute || !preferences.volume || !preferences.musicVolume;
+    musicButton.disabled = silent || !GameAudio.menuAvailable();
+    musicLabel.textContent = !GameAudio.menuAvailable() ? '配乐暂不可用' : silent ? '配乐已静音'
+      : GameAudio.menuPlaying() ? '暂停配乐' : '播放配乐';
   }
 
   function refreshResume() {
-    if (!gameReady) return false;
-    const available = typeof readSave === 'function' && Boolean(readSave());
-    resume.disabled = !available;
-    saveStatus.hidden = available;
-    return available;
+    if (!gameReady) return null;
+    const entry = readSave();
+    const finished = entry?.state.phase === 'ending';
+    resume.disabled = !entry || finished;
+    archive.disabled = !Epilogue.hasLastArchive(entry);
+    if (!resume.disabled) saveStatus.textContent = `上次会期 · 第 ${entry.state.day} 日`;
+    else if (finished || !archive.disabled) saveStatus.textContent = '可翻阅上次结案档案';
+    else saveStatus.textContent = '本机暂无可读取的存档';
+    return entry;
   }
 
-  function playOpeningSound(reduced) {
-    if (mute.checked || volume.valueAsNumber === 0) return;
-    try {
-      const sound = new Audio(reduced ? 'assets/intro/confirm.wav' : 'assets/intro/open-book.wav');
-      sound.volume = volume.valueAsNumber / 100;
-      sound.play().catch(() => {});
-    } catch {
-      // The cover can always be opened without audio.
+  function confirmStart() {
+    const saved = readSave();
+    const approved = approvedSave === JSON.stringify(saved);
+    approvedSave = undefined;
+    return !saved || approved || window.confirm('开始新一局会替换本机存档，继续吗？');
+  }
+
+  function reveal() {
+    intro.hidden = true;
+    document.body.classList.remove('intro-active', 'intro-revealing');
+    gameLayers.forEach(layer => { layer.inert = false; });
+  }
+
+  function transition(className, standardTime, onDone, onSound, onApproach, soundEnabled = true) {
+    const reduced = GameAudio.reduced();
+    cover.inert = true;
+    skip.hidden = false;
+    skip.focus({ preventScroll: true });
+    intro.classList.add(className);
+    if (soundEnabled) GameAudio.effect('S02');
+    const cue = soundEnabled && !reduced
+      ? setTimeout(() => GameAudio.effect(onSound), className === 'is-opening' ? 150 : 300)
+      : null;
+    const music = !reduced && setTimeout(onApproach, 1000);
+    function finish(interrupted) {
+      if (finishTransition !== finish) return;
+      clearTimeout(cue);
+      clearTimeout(music);
+      clearTimeout(fallback);
+      if (interrupted) GameAudio.stopEffects();
+      page.removeEventListener('animationend', ended);
+      page.removeEventListener('animationcancel', ended);
+      finishTransition = null;
+      intro.classList.remove(className);
+      skip.hidden = true;
+      cover.inert = false;
+      onDone();
     }
+    function ended(event) {
+      if (event.target === page) finish(event.type === 'animationcancel');
+    }
+    page.addEventListener('animationend', ended);
+    page.addEventListener('animationcancel', ended);
+    const fallback = setTimeout(finish, reduced ? 250 : standardTime + 60);
+    finishTransition = finish;
   }
 
-  function enter(resuming) {
-    if (opening || (resuming && !refreshResume())) return;
-    opening = true;
-    controls.inert = true;
-    syncIntroMusic();
-    renderPreferences();
-    const reduced = intro.classList.contains('is-reduced');
-    playOpeningSound(reduced);
-
-    const finish = () => {
-      window.clearTimeout(fallback);
-      page.removeEventListener('animationend', onAnimationEnd);
-      page.removeEventListener('animationcancel', onAnimationEnd);
-      intro.hidden = true;
-      document.body.classList.remove('intro-active', 'intro-revealing');
-      gameLayers.forEach((layer) => { layer.inert = false; });
-
-      if (resuming) resumeGame();
-      const initialPage = document.getElementById('startOverlay');
-      if (!initialPage.classList.contains('hidden')) {
-        document.getElementById('startBtn').focus();
-      } else {
+  function enter(action, conferenceMusic = false) {
+    if (finishTransition) return;
+    const targetMusic = () => GameAudio.scene(conferenceMusic ? 'B02' : null);
+    document.body.classList.add('intro-revealing');
+    transition('is-opening', 1200, () => {
+      reveal();
+      targetMusic();
+      action();
+      if (document.getElementById('epilogue').open) return;
+      if (!document.getElementById('startOverlay').classList.contains('hidden')) startBtnFocus();
+      else {
         const modal = document.getElementById('modalOverlay');
-        const destination = modal.classList.contains('hidden')
-          ? document.getElementById('phaseTitle')
-          : document.getElementById('modalCard');
+        const destination = document.getElementById(modal.classList.contains('hidden') ? 'phaseTitle' : 'modalCard');
         destination.tabIndex = -1;
         destination.focus({ preventScroll: true });
       }
-    };
-    const onAnimationEnd = (event) => {
-      if (event.target === page) finish();
-    };
-    const fallback = window.setTimeout(finish, reduced ? 280 : 1350);
-    page.addEventListener('animationend', onAnimationEnd);
-    page.addEventListener('animationcancel', onAnimationEnd);
-    document.body.classList.add('intro-revealing');
-    intro.classList.add('is-opening');
+    }, 'S03', targetMusic);
   }
 
-  function showCover() {
-    opening = false;
-    controls.inert = false;
-    intro.classList.remove('is-opening');
+  function startBtnFocus() {
+    document.getElementById('startBtn').focus();
+  }
+
+  function showCover(playMusic = true) {
+    approvedSave = undefined;
     refreshResume();
     renderPreferences();
-    gameLayers.forEach((layer) => { layer.inert = true; });
+    gameLayers.forEach(layer => { layer.inert = true; });
     document.body.classList.add('intro-active');
     intro.hidden = false;
-    syncIntroMusic();
+    if (playMusic) GameAudio.scene('B01');
   }
 
-  mute.addEventListener('change', savePreferences);
-  volume.addEventListener('input', savePreferences);
-  reduceMotion.addEventListener('change', savePreferences);
+  settings.addEventListener('input', event => {
+    const { target } = event;
+    if (!target.dataset.preference) return;
+    GameAudio.setPreference(target.dataset.preference, target.type === 'checkbox' ? target.checked : target.valueAsNumber);
+  });
   musicButton.addEventListener('click', () => {
-    musicWanted = music.paused;
-    savePreferences();
+    const play = !GameAudio.menuPlaying();
+    GameAudio.setPreference('music', play);
+    GameAudio.unlock();
   });
-  intro.addEventListener('click', (event) => {
-    if (autoplayBlocked && !event.target.closest('#introMusicToggle')) syncIntroMusic();
+  start.addEventListener('click', () => {
+    const entry = refreshResume();
+    if (entry && !window.confirm('开始新一局会替换本机存档，继续吗？')) return;
+    approvedSave = JSON.stringify(entry);
+    enter(() => {});
   });
-  for (const event of ['play', 'pause', 'error']) {
-    music.addEventListener(event, renderMusicButton);
+  resume.addEventListener('click', () => {
+    const entry = refreshResume();
+    if (!entry || entry.state.phase === 'ending') return;
+    enter(resumeGame, entry.state.musicOn);
+  });
+  archive.addEventListener('click', () => {
+    GameAudio.effect('S02');
+    Epilogue.openLastArchive();
+  });
+  skip.addEventListener('click', () => finishTransition?.(true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && finishTransition) {
+      event.preventDefault();
+      finishTransition(true);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) finishTransition?.(true);
+  });
+  for (const id of ['introSettings', 'gameSettings']) {
+    document.getElementById(id).addEventListener('click', () => {
+      GameAudio.effect('S02');
+      musicButton.hidden = intro.hidden;
+      document.getElementById('gameCredits').hidden = !intro.hidden;
+      settings.showModal();
+    });
   }
-  systemReduceMotion.addEventListener('change', renderPreferences);
-  start.addEventListener('click', () => enter(false));
-  resume.addEventListener('click', () => enter(true));
-  document.getElementById('introSettings').addEventListener('click', () => settings.showModal());
-  document.getElementById('introCredits').addEventListener('click', () => credits.showModal());
+  for (const id of ['introCredits', 'gameCredits']) {
+    document.getElementById(id).addEventListener('click', () => {
+      GameAudio.effect('S02');
+      credits.showModal();
+    });
+  }
+  document.getElementById('introGallery').addEventListener('click', () => {
+    GameAudio.effect('S02');
+    Epilogue.openGallery();
+  });
+  document.addEventListener('pointerover', event => {
+    const button = event.target.closest('.intro-plaque, .ep-button');
+    if (button && !button.disabled && !button.contains(event.relatedTarget)) GameAudio.effect('S01');
+  });
+  motionQuery.addEventListener('change', renderPreferences);
+  document.addEventListener('versailles:preferences', renderPreferences);
+  document.addEventListener('versailles:music', renderMusicButton);
   window.addEventListener('storage', refreshResume);
-  document.addEventListener('versailles:return-to-cover', () => {
+  document.addEventListener('versailles:return-to-cover', event => {
+    const { backdrop, sound } = event.detail;
+    GameAudio.stopEffects();
+    showCover(false);
+    transition('is-closing', 1400, () => {
+      backdrop.remove();
+      GameAudio.scene('B01');
+      start.focus();
+    }, 'S09', () => GameAudio.scene('B01'), sound);
+  });
+  document.addEventListener('versailles:new-conference', () => {
     showCover();
-    start.focus();
+    enter(startGame, true);
   });
   document.addEventListener('DOMContentLoaded', () => {
     gameReady = true;
     start.disabled = false;
+    document.getElementById('introGallery').disabled = false;
+    Epilogue.migrateCollection();
     refreshResume();
   }, { once: true });
 
   showCover();
+  return { confirmStart };
 })();
