@@ -302,7 +302,7 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 
 .intro-secondary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, .8fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.65fr) minmax(0, .8fr) repeat(2, minmax(0, 1fr));
   gap: clamp(.45rem, 1.5vw, 1.5rem);
   width: min(100%, 60rem);
   margin: clamp(.75rem, 3.1svh, 2.3rem) auto 0;
@@ -392,6 +392,29 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
 .intro-dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .intro-dialog input { accent-color: #71301d; }
 .intro-dialog :focus-visible { outline-color: #71301d; outline-offset: 3px; }
+.tutorial-dialog { width: min(calc(100% - 1rem), 38rem); }
+.tutorial-header, .tutorial-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.tutorial-header h2, .tutorial-header form, #tutorialProgress { margin: 0; }
+#tutorialProgress { margin-top: .3rem; color: #5e3c27; }
+.tutorial-page { margin-block: .85rem; border-block: 1px solid #9c7954; padding-block: .85rem; }
+.tutorial-page h3 { margin: 0; font-size: 1.18rem; }
+.tutorial-page p { margin: .6rem 0 0; line-height: 1.65; }
+.tutorial-page kbd {
+  display: inline-block;
+  padding-inline: .28rem;
+  border: 1px solid #9c7954;
+  border-radius: .2rem;
+}
+.tutorial-practice { min-width: 0; margin: .85rem 0; border: 1px solid #9c7954; }
+.tutorial-practice legend { font-weight: 700; }
+#tutorialFeedback { min-height: 1.65em; }
+.tutorial-nav button:disabled { opacity: .55; cursor: default; text-decoration: none; }
 .intro-setting { display: flex; align-items: center; gap: .55rem; min-height: 44px; }
 .intro-volume { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; padding: .45rem 0; }
 .intro-volume input { grid-column: 1 / -1; width: 100%; }
@@ -410,7 +433,7 @@ body.intro-active:not(.intro-revealing) :is(.app-shell, #startOverlay, #modalOve
   .intro-tagline { letter-spacing: .1em; }
   .intro-controls { padding-top: .6rem; }
   .intro-start { min-height: clamp(3.5rem, 8svh, 5.2rem); }
-  .intro-secondary { grid-template-columns: minmax(0, 1fr); gap: .28rem; width: min(100%, 18rem); }
+  .intro-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .28rem; width: min(100%, 23rem); }
 }
 
 @media (max-height: 620px) {

@@ -12,10 +12,11 @@
   <link rel="stylesheet" href="knowledge-dialogue.css" />
   <link rel="stylesheet" href="archive-scroll.css" />
   <link rel="stylesheet" href="meeting.css?v=3" />
-  <link rel="stylesheet" href="intro.css?v=11" />
+  <link rel="stylesheet" href="intro.css?v=12" />
   <link rel="stylesheet" href="epilogue.css?v=2" />
   <script defer src="audio.js?v=2"></script>
   <script defer src="intro.js?v=9"></script>
+  <script defer src="tutorial.js"></script>
 </head>
 <body class="intro-active">
   <section class="intro" id="gameIntro" aria-labelledby="introTitle">
@@ -42,6 +43,7 @@
               <span class="intro-start-label"><span aria-hidden="true">⚜︎</span>开始<span aria-hidden="true">⚜︎</span></span>
             </button>
             <nav class="intro-secondary" aria-label="启动菜单">
+              <button class="intro-plaque" id="introTutorial" type="button" aria-haspopup="dialog">新手教程</button>
               <button class="intro-plaque" id="introResume" type="button" aria-describedby="introSaveStatus" disabled>继续游戏</button>
               <button class="intro-plaque" id="introLastArchive" type="button" aria-describedby="introSaveStatus" disabled>翻阅上次结案档案</button>
               <button class="intro-plaque" id="introSettings" type="button">设置</button>
@@ -56,6 +58,54 @@
       </div>
     </div>
     <button class="intro-plaque intro-skip" id="introSkip" type="button" hidden>跳过动画</button>
+
+    <dialog class="intro-dialog tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle">
+      <header class="tutorial-header">
+        <div>
+          <h2 id="tutorialTitle">新手教程</h2>
+          <p id="tutorialProgress"></p>
+        </div>
+        <form method="dialog"><button type="submit" aria-label="关闭新手教程">关闭</button></form>
+      </header>
+      <section class="tutorial-page">
+        <h3 tabindex="-1">你的任务</h3>
+        <p>你是法国代表团的特别谈判员。五天内，你要争取法国的安全，也要考虑德国接受度、国内支持、盟国信任和国际声誉。</p>
+        <p>每天先看晨间简报，再开始磋商。第一天可以先找一位代表试探立场，观察第一项正式选择会怎样改变右侧的态势。</p>
+      </section>
+      <section class="tutorial-page" hidden>
+        <h3 tabindex="-1">走进会场</h3>
+        <p>按住 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动。用鼠标或触屏时，点击地面行走，点击代表后等角色抵达，就会打开会谈。</p>
+        <p>穿过门洞时走中间。迷路时，可以在中央通廊找侍者问路。</p>
+      </section>
+      <section class="tutorial-page" hidden>
+        <h3 tabindex="-1">先试探，再作正式回应</h3>
+        <p>每天共有两次正式会面，同一位代表每天可正式会谈一次。正式回应前，可以点议题或输入问题，对同一位代表最多免费试探四次。</p>
+        <fieldset class="tutorial-practice">
+          <legend>练习 · 想先了解对方立场，并保留会面次数，你会怎么做？</legend>
+          <div class="intro-dialog-actions">
+            <button type="button" data-feedback="对。免费试探不扣次数，仍有 2 / 2 次正式会面。">点议题，先试探</button>
+            <button type="button" data-feedback="正式回应会用掉一次会面，只剩 1 / 2 次。想先听取立场，可以试试点议题。">直接作正式回应</button>
+          </div>
+          <p id="tutorialFeedback" role="status"></p>
+        </fieldset>
+        <p>公开承诺会留下记录，私下交易可能增加暴露。作出正式回应前，先读选项的影响。</p>
+      </section>
+      <section class="tutorial-page" hidden>
+        <h3 tabindex="-1">查史料，交备忘录</h3>
+        <p>走到会场的史料点，按 <kbd>E</kbd> 或点击史料点领取文件。「史料与任务」可以查看已收集的证据。</p>
+        <p>回到主会场工作台，打开「史料与任务」递交备忘录。全局最多递交两份，递交不消耗正式会面次数。</p>
+      </section>
+      <section class="tutorial-page" hidden>
+        <h3 tabindex="-1">结束当天，准备签字</h3>
+        <p>点击「结束这一天」可以提前收工。看完晚间简报再进入下一日，当天剩余的会面次数不会带到明天。</p>
+        <p>第五天晚间简报后，选定条约立场，编辑决议并签署。之后可以在结案报告里回顾你的决定。</p>
+      </section>
+      <footer class="tutorial-nav">
+        <button id="tutorialPrev" type="button" disabled>上一步</button>
+        <button id="tutorialNext" type="button">下一步</button>
+        <button id="tutorialStart" type="button" hidden>开始游戏</button>
+      </footer>
+    </dialog>
   </section>
     <dialog class="intro-dialog" id="introSettingsDialog" aria-labelledby="introSettingsTitle">
       <h2 id="introSettingsTitle">游戏设置</h2>
